@@ -51,9 +51,10 @@ horizontal_alignment = 2
 
 [node name="cellsize_slider" type="HSlider" parent="Sliders" unique_id=1736898155]
 layout_mode = 2
-min_value = 10.0
+min_value = 7.5
 max_value = 30.0
-value = 15.0
+step = 0.5
+value = 10.5
 
 [node name="Label3" type="Label" parent="Sliders" unique_id=873264722]
 layout_mode = 2
@@ -82,22 +83,22 @@ layout_mode = 2
 text = "Amplifiction"
 horizontal_alignment = 2
 
-[node name="resolution_slider" type="HSlider" parent="Sliders" unique_id=1334876522]
+[node name="amplification_slider" type="HSlider" parent="Sliders" unique_id=1334876522]
 layout_mode = 2
-min_value = 10.0
-max_value = 30.0
-value = 15.0
+min_value = 4.0
+max_value = 36.0
+value = 12.0
 
 [node name="Label8" type="Label" parent="Sliders" unique_id=1922976403]
 layout_mode = 2
 text = "Resoultion"
 horizontal_alignment = 2
 
-[node name="amplification_slider2" type="HSlider" parent="Sliders" unique_id=770184852]
+[node name="resolution_slider" type="HSlider" parent="Sliders" unique_id=770184852]
 layout_mode = 2
-min_value = 1.0
-max_value = 1.0
-value = 1.0
+min_value = 8.0
+max_value = 32.0
+value = 16.0
 
 [node name="Label6" type="Label" parent="Sliders" unique_id=1630643349]
 layout_mode = 2

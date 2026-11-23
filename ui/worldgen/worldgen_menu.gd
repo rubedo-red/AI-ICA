@@ -6,6 +6,9 @@ extends Control
 @onready var height_slider: HSlider = $Sliders/height_slider
 @onready var water_slider: HSlider = $Sliders/pct_water_slider
 @onready var mountain_slider: HSlider = $Sliders/pct_mnt_slider
+@onready var resolution_slider: HSlider = $Sliders/resolution_slider
+@onready var amplification_slider: HSlider = $Sliders/amplification_slider
+@onready var size_slider: HSlider = $Sliders/cellsize_slider
 @onready var generate_button: Button = $Button
 @onready var map : Map = $Map
 
@@ -16,7 +19,10 @@ func _ready() -> void:
 	width_slider.drag_ended.connect(change_size)
 	height_slider.drag_ended.connect(change_size)
 	water_slider.drag_ended.connect(change_water)
+	size_slider.drag_ended.connect(change_cell_size)
 	mountain_slider.drag_ended.connect(change_mountain)
+	resolution_slider.drag_ended.connect(change_resolution)
+	amplification_slider.drag_ended.connect(change_amplification)
 	generate_button.button_down.connect(generate_world)
 	
 func generate_world() -> void:
@@ -27,12 +33,29 @@ func generate_world() -> void:
 	gamemap.height = height_slider.value
 	gamemap.land_height = water_slider.value
 	gamemap.mountain_height = 1.0-mountain_slider.value
+	gamemap.noise_resolution = resolution_slider.value
+	gamemap.amplification = amplification_slider.value
+	gamemap.cell_size = size_slider.value
 	var tree := get_tree()
 	var current := tree.current_scene
 	tree.root.add_child(gamescene)
 	tree.current_scene = gamescene
 	current.queue_free()
+
+func change_cell_size(changed: bool) -> void:
+	if changed:
+		map.cell_size = size_slider.value
+
+func change_resolution(changed: bool) -> void:
+	if changed:
+		map.noise_resolution = resolution_slider.value
+		map.regenerate_map()
 	
+func change_amplification(changed: bool) -> void:
+	if changed:
+		map.amplification = amplification_slider.value
+	
+
 func change_water(changed: bool) -> void:
 	if changed:
 		mountain_slider.value = 1.0-max(water_slider.value, 1.0-mountain_slider.value)
