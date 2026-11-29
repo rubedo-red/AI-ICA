@@ -154,10 +154,15 @@ func generate_grid():
 ## Translates a tile's position in the map to a world position.
 ## This method will only return positions that are multiples of cell_size
 ## so there can be substantial loss in precision.
-func tile_to_world_position(tile: Vector2i) -> Vector3:
+## The debug perameter will output the tile's grid position and its real 
+## position to the output log.
+func tile_to_world_position(tile: Vector2i, debug: bool = false) -> Vector3:
 	# NOTE: This probably wont work if we ever need to get the hight of a tile :/
 	var result: Vector3 = Vector3(tile.x, 0, tile.y) * cell_size # Expand to local map position
 	result *= 2 # ?
 	result -= Vector3(width * cell_size, 0, height * cell_size) # Back into world position
+	
+	if debug:
+		print_debug("Tile ", tile, " was translated to ", result, "!")
 	
 	return result
