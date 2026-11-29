@@ -6,30 +6,23 @@ enum terrain_types { land, water, mountain }
 signal map_regenerated
 
 @export var geometry_enable : bool = true
-
 @export var width : int = 16
-		
 @export var height : int = 16
-		
+@export var tree_density : int = 3
 @export var cell_size: float = 10.0
-
 @export var cell_resolution: float = 8.0
-
 @onready var terrain = $terrain
 @onready var water = $water.mesh as PlaneMesh
-
+@onready var trees = $MultiMeshInstance3D
 @export var amplification: float = 16.0
 @export var seed: int = 0
-
-@export_range(0.0, 1.0, 0.05) var land_height := 0.35
-@export_range(0.0, 1.0, 0.05) var mountain_height := 0.55
-
+@export_range(0.0, 1.0, 0.05) var land_height := 0.40
+@export_range(0.0, 1.0, 0.05) var mountain_height := 0.65
 @export var noise_resolution: float = 16.0
 var height_noise: FastNoiseLite = FastNoiseLite.new()
 var biome_noise: FastNoiseLite = FastNoiseLite.new()
-
+var tree_noise: FastNoiseLite = FastNoiseLite.new()
 var cells : PackedByteArray = [0]
-
 @export var biome_ease_height := 0.15
 
 func biome_value_to_height(val: float) -> float:
@@ -49,6 +42,59 @@ func biome_value_to_height(val: float) -> float:
 	else: result = w
 	
 	return result
+
+func clump_positions(positions : Array[Vector3], iterations : int) -> Array[Vector3]:
+	for step in iterations:
+		var disp : Array[Vector3]
+		disp.resize(positions.size())
+		disp.fill(Vector3(0.0,0.0,0.0))
+		var i: int = 0
+		for p1 in positions:
+			for p2 in positions:
+				if (p1 == p2):
+					continue
+				var diff: Vector3 = p2 - p1
+				var distance: float = max(p1.distance_to(p2)/2.0, 0.1)
+				var direction: Vector3 = diff.normalized()
+				disp[i] += direction*4.0/(pow(distance,2))
+				if (distance < 1.25):
+					disp[i] -= direction * (8.0/pow(distance, 2)) 
+			positions[i] += disp[i]*0.2
+			i += 1
+	return positions
+		
+
+func create_foliage():
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = preload("res://assets/models/tree.res")
+	var trees_x := width*tree_density
+	var trees_y := width*tree_density
+	var trees_dist := cell_size/tree_density
+	var tree_positions : Array[Vector3] = []
+	for i in range(trees_x*trees_y):
+		var tree_pos := Vector3(
+			(float(i%trees_x) - trees_x/2.0) * trees_dist + randf_range(-trees_dist/2.0, trees_dist/2.0),
+			0.0,
+			(float(i/trees_x) - trees_y/2.0) * trees_dist  + randf_range(-trees_dist/2.0, trees_dist/2.0)
+		)
+		var tree_chance: float = pow((tree_noise.get_noise_2d(tree_pos.x/2.0, tree_pos.z/2.0) + 1.0) / 2.0, 2.141)
+		if (tree_chance > randf()):
+			tree_positions.append(tree_pos)
+		
+	tree_positions = clump_positions(tree_positions, 10)
+	
+	multimesh.instance_count = tree_positions.size()
+	var i := 0
+	for t in tree_positions:
+		var bv: float = get_biome_value(Vector2(t.x, t.z))
+		if (bv > land_height and bv < mountain_height):
+			var tree_scale := randf_range(0.4, 0.6)
+			var tree_transform = Transform3D(Basis.from_scale(Vector3(tree_scale, tree_scale, tree_scale)), t)
+			multimesh.set_instance_transform(i, tree_transform)
+			i+=1
+	trees.multimesh = multimesh
+	
 
 func update_mesh():
 	var plane := PlaneMesh.new()
@@ -121,13 +167,12 @@ func get_tile_index(x: int, y: int):
 
 func regenerate_map():
 	biome_noise.seed = seed
-	if (seed == INT64_MAX):
-		height_noise.seed = INT64_MIN
-	else:
-		height_noise.seed += 1
+	height_noise.seed = seed + 1
+	tree_noise.seed = seed + 2
 	generate_grid()
 	if (geometry_enable):
 		update_mesh()
+		create_foliage()
 	map_regenerated.emit()
 
 # Called when the node enters the scene tree for the first time.
