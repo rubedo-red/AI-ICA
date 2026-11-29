@@ -19,11 +19,9 @@ background_mode = 2
 sky = SubResource("Sky_nfalj")
 glow_enabled = true
 
-[node name="Pathfinding" type="Node3D" unique_id=1690783546 node_paths=PackedStringArray("map", "creep", "waypoint")]
+[node name="Pathfinding" type="Node3D" unique_id=1690783546 node_paths=PackedStringArray("map")]
 script = ExtResource("1_5slqu")
 map = NodePath("Map")
-creep = NodePath("Creep")
-waypoint = NodePath("PathfindingWaypoint")
 _debug_print_start_tile = true
 _debug_print_end_tile = true
 _debug_print_current_tile = true

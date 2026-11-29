@@ -44,9 +44,9 @@ text = "Send Creep to next valid position along the path"
 [node name="HSeparator" type="HSeparator" parent="PathfindingButtons" unique_id=117320231]
 layout_mode = 2
 
-[node name="ResetCreepPositionButton" type="Button" parent="PathfindingButtons" unique_id=1346217550]
+[node name="ResetCreepButton" type="Button" parent="PathfindingButtons" unique_id=1346217550]
 layout_mode = 2
-text = "Reset Creep position"
+text = "Reset Creep"
 
 [node name="AutoMoveCreepCheckBox" type="CheckBox" parent="PathfindingButtons" unique_id=762557692]
 layout_mode = 2
@@ -145,7 +145,7 @@ autowrap_mode = 3
 
 [connection signal="button_up" from="PathfindingButtons/StartAlgorithmButton" to="." method="_on_start_algorithm_button_up"]
 [connection signal="button_up" from="PathfindingButtons/CreepGoToNextPositionButton" to="." method="_on_creep_go_to_next_position_button_up"]
-[connection signal="button_up" from="PathfindingButtons/ResetCreepPositionButton" to="." method="_on_reset_creep_position_button_up"]
+[connection signal="button_up" from="PathfindingButtons/ResetCreepButton" to="." method="_on_reset_creep_button_up"]
 [connection signal="button_up" from="PathfindingButtons/TeleportCameraToCreepButton" to="." method="_on_teleport_camera_to_creep_button_up"]
 [connection signal="button_up" from="PathfindingButtons/TeleportCameraToWaypointButton" to="." method="_on_teleport_camera_to_waypoint_button_up"]
 [connection signal="button_up" from="PathfindingButtons/TeleportCreepToWaypointButton" to="." method="_on_teleport_creep_to_waypoint_button_up"]

@@ -15,10 +15,6 @@ signal _update_debug_menu(
 
 enum Algorithm {BREADTH_FIRST_SEARCH, DEPTH_FIRST_SEARCH, DIJKSTRA, A_STAR}
 
-## This unit will try and find a waypoint.
-@export var creep: CharacterBody3D = null
-## What the unit will try and find.
-@export var waypoint: PathfindingWaypoint = null
 @export_category("Debug")
 @export var _debug_print_start_tile: bool = false
 @export var _debug_print_end_tile: bool = false
@@ -31,22 +27,14 @@ enum Algorithm {BREADTH_FIRST_SEARCH, DEPTH_FIRST_SEARCH, DIJKSTRA, A_STAR}
 
 
 func _ready() -> void:
-	# Make creep and waypoint conform
-	@warning_ignore("narrowing_conversion")
-	if Vector2i(creep.get_position().x, creep.get_position().y) != map.pos_to_tile(creep.get_position()):
-		push_warning("Creep position does not conform to grid... Moving!")
-		creep.set_position(map.tile_to_world_position(map.pos_to_tile(creep.get_position())))
-	@warning_ignore("narrowing_conversion")
-	if Vector2i(waypoint.get_position().x, waypoint.get_position().y) != map.pos_to_tile(waypoint.get_position()):
-		push_warning("Waypoint position does not conform to grid... Moving!")
-		waypoint.set_position(map.tile_to_world_position(map.pos_to_tile(waypoint.get_position())))
-	
 	if map == null:
 		push_error("Please supply a map in the @export map variable!")
-	if creep == null:
-		push_error("Please supply a creep so we can send it to a destination.")
-	if waypoint == null:
-		push_error("Please supply a waypoint so it can be a destination.")
+
+
+## Prepares a given pathfinding_aware node so it can be used in pathfinding without issue.
+## First it snaps the node to the grid.
+func prepare(in_node: Node3D) -> void:
+	in_node.set_position(map.tile_to_world_position(map.pos_to_tile(in_node.get_position())))
 
 
 ## Takes in 2 positions and finds a path between them using the requested algorithm.
@@ -86,16 +74,17 @@ func _pos_to_tile_array_to_vector(evil_array: Array) -> Vector2i:
 	return Vector2i(evil_array[0], evil_array[1])
 
 
+#region Algorithms
 func breadth_first_search(start_position: Vector3, end_position: Vector3) -> Array[Vector2i]:
-	var starting_tile: Vector2i = map.pos_to_tile(creep.get_position())
-	var end_tile: Vector2i = map.pos_to_tile(waypoint.get_position())
+	var starting_tile: Vector2i = map.pos_to_tile(start_position)
+	var end_tile: Vector2i = map.pos_to_tile(end_position)
 	
 	if _debug_print_start_tile:
 		print_debug("Creep is starting at: ", starting_tile)
-		print_debug("(", creep.get_position(), ")")
+		print_debug("(", start_position, ")")
 	if _debug_print_end_tile:
 		print_debug("End waypoint is at: ", end_tile)
-		print_debug("(", waypoint.get_position(), ")")
+		print_debug("(", end_position, ")")
 	
 	var distance: int = 0
 	while distance <= max(abs(end_tile.x - starting_tile.x), abs(end_tile.y - starting_tile.y)):
@@ -119,10 +108,10 @@ func depth_first_search(start_position: Vector3, end_position: Vector3) -> Array
 	
 	if _debug_print_start_tile:
 		print_debug("Starting tile: ", starting_tile)
-		print_debug("Actual position: ", creep.get_position())
+		print_debug("Actual position: ", start_position)
 	if _debug_print_end_tile:
 		print_debug("End tile: ", end_tile)
-		print_debug("Actual position: ", waypoint.get_position())
+		print_debug("Actual position: ", end_position)
 	
 	# Array of cells we've searched. True means they've been searched.
 	var searched_cells: Array[bool] = []
@@ -175,14 +164,16 @@ func _dfs_search_next(
 	return false
 
 
-func dijkstra() -> void:
-	var starting_tile: Vector2i = map.pos_to_tile(creep.get_position())
-	var end_tile: Vector2i = map.pos_to_tile(waypoint.get_position())
+func dijkstra(start_position: Vector3, end_position: Vector3) -> Array[Vector2i]:
+	var starting_tile: Vector2i = map.pos_to_tile(start_position)
+	var end_tile: Vector2i = map.pos_to_tile(end_position)
 	
 	if _debug_print_start_tile:
 		print_debug(starting_tile)
 	if _debug_print_end_tile:
 		print_debug(end_tile)
+	
+	return []
 
 
 func _dijkstra_search_next(current_tile: Vector2i, end_tile: Vector2i, searched_tiles: Array[bool], passed_cost: int) -> bool:
@@ -200,3 +191,10 @@ func _dijkstra_search_next(current_tile: Vector2i, end_tile: Vector2i, searched_
 	
 	push_warning("Got stuck!")
 	return false
+#endregion
+
+
+## Snaps the given node to a point in the world that is also a valid tile.
+func snap_node_to_grid(node: Node3D) -> void:
+	# Translate world position to map position, then translate result back into world position
+	node.set_position(map.tile_to_world_position(map.pos_to_tile(node.get_position())))
