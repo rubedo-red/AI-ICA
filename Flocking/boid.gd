@@ -71,11 +71,11 @@ func _seperation_test(delta:float, strength: float)->bool:
 		if dist < seperationSize:
 			dir_to_other = (boid.global_position - global_position).normalized()	
 			var angle_r = forward_dir.angle_to(dir_to_other)
-			mat.albedo_color = Color(0.917, 0.317, 0.444, 1.0)
+			#mat.albedo_color = Color(11.722, 0.06, 9.912, 1.0)
 			var cross_dir = forward_dir.cross(dir_to_other)
 			var turn_sign = sign(cross_dir.y)
 			rotation.y = lerp_angle(rotation.y, rotation.y - angle_r * turn_sign, delta * strength)
-			mat.albedo_color = Color(1,1,0)
+			#mat.albedo_color = Color(1,1,0)
 			return false
 	return true
 
@@ -156,18 +156,27 @@ func _height_test(delta: float, strength: float)->bool:
 	if !is_zero_approx(global_position.y - 0.5):
 		#mat.albedo_color = Color(0.0, 12.051, 0.0, 1.0)
 		var targetPos:Vector3
+		var closestPos:Vector3
 		const EPSILON:=0.01
 		
 		#print(copyBoids.size())
 		for boid in copyBoids:
 		#	print(boid.global_position)
-			if !abs(boid.global_position.y - 0.5) < EPSILON:
+			if abs(boid.global_position.y - 0.5) <= EPSILON:
 				targetPos = boid.global_position
+				#mat.albedo_color = Color(7.745, 11.907, 0.0, 1.0)
 				break
+			elif closestPos.is_zero_approx() or abs(boid.global_position.y - 0.5) - closestPos.y>EPSILON:
+				#mat.albedo_color = Color(0.0, 11.568, 14.033, 1.0)
+				closestPos = boid.global_position
+				targetPos = boid.global_position
+		
 		#print(targetPos)
 		if targetPos.is_zero_approx():
-		#	mat.albedo_color = Color(9.2, 0.321, 12.051, 1.0)
+			#mat.albedo_color = Color(9.2, 0.321, 12.051, 1.0)
 			return false
+		
+		
 		
 		var dir_to_target: Vector3 = (targetPos - global_transform.origin).normalized()
 		var angle_r = forward_dir.angle_to(dir_to_target)
@@ -193,7 +202,7 @@ func _process(delta: float) -> void:
 	var height:bool = _height_test(delta,3)
 	
 	
-	var repulsion:bool = _bubble_repulsion_test(delta,2)
+	var repulsion:bool = _bubble_repulsion_test(delta,1.5)
 	if !repulsion:
 		_direction_move(delta) 
 		return
@@ -204,6 +213,8 @@ func _process(delta: float) -> void:
 	var cohesion:bool = _cohesion_test(distance,parent_position,delta,3)
 	
 	if !seperation and !cohesion:
+		
+		mat.albedo_color = Color(7.291, 0.389, 12.905, 1.0)
 		_direction_move(delta) 
 		
 	if unit.overlapping_units == null:

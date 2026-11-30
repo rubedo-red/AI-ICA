@@ -21,6 +21,7 @@ func spawn_unit(newPosition:Vector3) ->void:
 	instance.map = $"../Map"
 	instance.startingBoids = 10
 	instance.cohesionSize=3
+	instance.seperationSize = 0.6
 	add_child(instance)
 	add_unit(instance)
 

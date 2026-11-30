@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://dxuybmetfqdwu"]
 
-[ext_resource type="PackedScene" uid="uid://ytodv04oaor" path="res://Flocking/unit.tscn" id="1_0f027"]
 [ext_resource type="PackedScene" uid="uid://blpxanrcaask2" path="res://addons/camera_player_3d/camera_player_3d.tscn" id="2_2c62f"]
 [ext_resource type="PackedScene" uid="uid://qwr66yprcsrl" path="res://shared/map.tscn" id="3_gyfs4"]
 [ext_resource type="PackedScene" uid="uid://snwuuappgr5n" path="res://Flocking/unit_manager.tscn" id="5_8mm7a"]
@@ -17,6 +16,10 @@ sky_material = SubResource("ProceduralSkyMaterial_0f027")
 background_mode = 2
 sky = SubResource("Sky_2c62f")
 glow_enabled = true
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_un08l"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_un08l"]
 
 [node name="MainScene" type="Node3D" unique_id=452344012]
 
@@ -55,22 +58,21 @@ shadow_enabled = true
 transform = Transform3D(1, 0, 0, 0, 0.7382656, 0.6745101, 0, -0.6745101, 0.7382656, 0, 4.6849823, 5.443174)
 current = true
 
-[node name="CameraPlayer3D" parent="." unique_id=1844049760 node_paths=PackedStringArray("manager") instance=ExtResource("2_2c62f")]
+[node name="CameraPlayer3D" parent="." unique_id=1844049760 node_paths=PackedStringArray("manager", "enemy_manager") instance=ExtResource("2_2c62f")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1)
 manager = NodePath("../UnitManager")
-sensitivity = null
+enemy_manager = NodePath("../EnemyUnitManager")
 speed_modifier = 10.0
-friction = null
-terminal_velocity = null
-print_velocity = null
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=2071049072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 10, 10)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=39995652]
+shape = SubResource("BoxShape3D_un08l")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D/CollisionShape3D" unique_id=825021709]
+mesh = SubResource("BoxMesh_un08l")
 
 [node name="UnitManager" parent="." unique_id=1289173865 instance=ExtResource("5_8mm7a")]
 
-[node name="Unit" parent="." unique_id=1300394952 node_paths=PackedStringArray("map", "manager") instance=ExtResource("1_0f027")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9246686, 9.913486, -3.8978338)
-pullStrength = 1.0
-cohesionSize = 3.0
-seperationSize = 1.0
-startingBoids = 25
-map = NodePath("../Map")
-manager = NodePath("../UnitManager")
+[node name="EnemyUnitManager" parent="." unique_id=1144866179 instance=ExtResource("5_8mm7a")]
