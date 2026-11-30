@@ -31,6 +31,7 @@ func _ready() -> void:
 		push_error("Please supply a map in the @export map variable!")
 
 
+## @experimental
 ## Prepares a given pathfinding_aware node so it can be used in pathfinding without issue.
 ## First it snaps the node to the grid.
 func prepare(in_node: Node3D) -> void:
