@@ -175,43 +175,43 @@ func create_walls():
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = wall_model
-	multimesh.instance_count = (width * 2 + height * 2)*6
+	multimesh.instance_count = (width * 2 + height * 2)*5
 	var current := 0
-	for i in width*6:
+	for i in height*5:
 		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).translated(Vector3(
-			-((height/2)*cell_size),
-			((i%6)-2) * (cell_size*2),
-			-((width/2)*cell_size) + cell_size*(i/6 + 1)
+			-((width/2)*cell_size),
+			((i%5)-2) * (cell_size*2),
+			-((height/2)*cell_size) + cell_size*(i/5 + 1)
 		)))
 		current += 1
-	for i in width*6:
+	for i in height*5:
 		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).rotated(
 			Vector3(0, 1, 0),
 			PI
 		).translated(Vector3(
-			((height/2)*cell_size),
-			((i%6)-2) * (cell_size*2),
-			-((width/2)*cell_size) + cell_size*(i/6)
+			((width/2)*cell_size),
+			((i%5)-2) * (cell_size*2),
+			-((height/2)*cell_size) + cell_size*(i/5)
 		)))
 		current += 1
-	for i in height*6:
+	for i in width*5:
 		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).rotated(
 			Vector3(0, 1, 0),
 			-PI/2.0
 		).translated(Vector3(
-			-((height/2)*cell_size) + cell_size*(i/6),
-			((i%6)-2) * (cell_size*2),
-			-((width/2)*cell_size),
+			-((width/2)*cell_size) + cell_size*(i/5),
+			((i%5)-2) * (cell_size*2),
+			-((height/2)*cell_size),
 		)))
 		current += 1
-	for i in height*6:
+	for i in width*5:
 		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).rotated(
 			Vector3(0, 1, 0),
 			PI/2.0
 		).translated(Vector3(
-			-((height/2)*cell_size) + cell_size*(i/6+1),
-			((i%6)-2) * (cell_size*2),
-			((width/2)*cell_size),
+			-((width/2)*cell_size) + cell_size*(i/5+1),
+			((i%5)-2) * (cell_size*2),
+			((height/2)*cell_size),
 		)))
 		current += 1
 	walls.multimesh = multimesh
