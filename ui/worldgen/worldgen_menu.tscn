@@ -102,6 +102,17 @@ value = 10.0
 
 [node name="Label6" type="Label" parent="Sliders" unique_id=1630643349]
 layout_mode = 2
+text = "No Mans Size"
+horizontal_alignment = 2
+
+[node name="no_mans_slider" type="HSlider" parent="Sliders" unique_id=1931280703]
+layout_mode = 2
+min_value = 4.0
+max_value = 48.0
+value = 10.0
+
+[node name="Label9" type="Label" parent="Sliders" unique_id=1660166478]
+layout_mode = 2
 text = "Seed"
 horizontal_alignment = 2
 

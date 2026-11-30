@@ -17,6 +17,8 @@ signal map_regenerated
 @onready var walls = $wall_multimesh
 @export var amplification: float = 24.0
 @export var seed: int = 0
+@export var no_mans_land_size: int = 10
+var no_mans_land_horizontal: bool = true
 @export_range(0.0, 1.0, 0.05) var land_height := 0.40
 @export_range(0.0, 1.0, 0.05) var mountain_height := 0.625
 @export var noise_resolution: float = 10.0
@@ -27,6 +29,33 @@ var cells : PackedByteArray = [0]
 @export var biome_ease_height := 0.15
 
 const wall_model : ArrayMesh = preload("res://assets/models/wall.res")
+
+enum faction_tile_type {
+	ally,
+	enemy,
+	no_mans_land
+}
+
+func get_tile_faction(tile: int) -> faction_tile_type:
+	var x: int = tile%width
+	var y: int = tile/width
+	if no_mans_land_horizontal:
+		var ally_side_size: int = (height-no_mans_land_size)/2
+		var enemy_side_size: int = height - (ally_side_size + no_mans_land_size)
+		if y < ally_side_size: return faction_tile_type.ally
+		if y < ally_side_size+no_mans_land_size: return faction_tile_type.no_mans_land
+		else: return faction_tile_type.enemy
+	else:
+		var ally_side_size: int = (width-no_mans_land_size)/2
+		var enemy_side_size: int = width - (ally_side_size + no_mans_land_size)
+		if x < ally_side_size: return faction_tile_type.ally
+		if x < ally_side_size+no_mans_land_size: return faction_tile_type.no_mans_land
+		else: return faction_tile_type.enemy
+	return faction_tile_type.no_mans_land
+
+func get_tile_faction_at_position(pos: Vector3) -> faction_tile_type:
+	var tile_loc := pos_to_tile(pos)
+	return get_tile_faction(tile_loc.y * width + tile_loc.x)
 
 func biome_value_to_height(val: float) -> float:
 	var m = amplification
@@ -120,7 +149,6 @@ func update_mesh():
 			
 		vertex_array[i] = vertex
 		
-	
 	var array_mesh := ArrayMesh.new()
 	array_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plane_arrays)
 	terrain.mesh = array_mesh
@@ -239,6 +267,7 @@ func generate_grid():
 	cells.resize(width*height)
 	var t_width : float = float(width)*cell_size
 	var t_height : float = float(height)*cell_size
+	no_mans_land_horizontal = (height >= width)
 	for i in width*height:
 		var x: float = float(i%width)*cell_size + cell_size/2.0 - t_width/2
 		var y: float = float(i/width)*cell_size + cell_size/2.0 - t_height/2
