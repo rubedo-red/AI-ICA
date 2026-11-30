@@ -154,6 +154,8 @@ func generate_grid():
 ## Translates a tile's position in the map to a world position.
 ## This method will only return positions that are multiples of cell_size
 ## so there can be substantial loss in precision.
+## This method also floors everything. If your original position was -2, this method
+## will return -8 (or whatever cell_size is)
 ## The debug perameter will output the tile's grid position and its real 
 ## position to the output log.
 func tile_to_world_position(tile: Vector2i, debug: bool = false) -> Vector3:
@@ -161,6 +163,8 @@ func tile_to_world_position(tile: Vector2i, debug: bool = false) -> Vector3:
 	var result: Vector3 = Vector3(tile.x, 0, tile.y) * cell_size # Expand to local map position
 	result *= 2 # ?
 	result -= Vector3(width * cell_size, 0, height * cell_size) # Back into world position
+	
+	result /= 2 # ??
 	
 	if debug:
 		print_debug("Tile ", tile, " was translated to ", result, "!")
