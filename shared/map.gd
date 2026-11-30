@@ -170,3 +170,21 @@ func tile_to_world_position(tile: Vector2i, debug: bool = false) -> Vector3:
 		print_debug("Tile ", tile, " was translated to ", result, "!")
 	
 	return result
+
+
+## Translates an array of tile positions into an array of real positions.
+func tiles_to_world_positions(tiles: Array[Vector2i]) -> Array[Vector3]:
+	var tmp_path: Array[Vector3] = []
+	for tile: Vector2i in tiles:
+		tmp_path.push_back(tile_to_world_position(tile))
+	
+	return tmp_path
+
+
+## Translates an array of real positions into an array of tile positions.
+func positions_to_tiles(positions: Array[Vector3]) -> Array[Vector2i]:
+	var tmp_array: Array[Vector2i] = []
+	for pos: Vector3 in positions:
+		tmp_array.push_back(pos_to_tile(pos))
+	
+	return tmp_array
