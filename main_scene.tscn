@@ -73,6 +73,8 @@ shape = SubResource("BoxShape3D_un08l")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D/CollisionShape3D" unique_id=825021709]
 mesh = SubResource("BoxMesh_un08l")
 
-[node name="UnitManager" parent="." unique_id=1289173865 instance=ExtResource("5_8mm7a")]
+[node name="UnitManager" parent="." unique_id=1289173865 node_paths=PackedStringArray("other_manager") instance=ExtResource("5_8mm7a")]
+other_manager = NodePath("../EnemyUnitManager")
 
-[node name="EnemyUnitManager" parent="." unique_id=1144866179 instance=ExtResource("5_8mm7a")]
+[node name="EnemyUnitManager" parent="." unique_id=1144866179 node_paths=PackedStringArray("other_manager") instance=ExtResource("5_8mm7a")]
+other_manager = NodePath("../UnitManager")
