@@ -68,8 +68,8 @@ func _on_start_algorithm_button_up() -> void:
 			push_error("Invalid index")
 	
 	_update_debug_menu(
-		str(character.get_position()), str(pathfinding.map.world_to_map_pos(character.get_position())),
-		str(end_point.get_position()), str(pathfinding.map.world_to_map_pos(end_point.get_position())),
+		str(character.get_position()), str(pathfinding.map.pos_to_tile(character.get_position())),
+		str(end_point.get_position()), str(pathfinding.map.pos_to_tile(end_point.get_position())),
 		str(_grid_path_to_world_path(character.pathfinding_aware.path)), str(character.pathfinding_aware.path)
 		)
 
@@ -90,7 +90,7 @@ func _on_creep_go_to_next_position_button_up() -> void:
 	#print_debug(character.pathfinding_aware.current_path_index)
 	#print_debug(character.pathfinding_aware.path[character.pathfinding_aware.current_path_index])
 	
-	_update_debug_menu(str(character.get_position()), str(pathfinding.map.world_to_map_pos(character.get_position())))
+	_update_debug_menu(str(character.get_position()), str(pathfinding.map.pos_to_tile(character.get_position())))
 
 
 func _on_reset_creep_button_up() -> void:
@@ -100,7 +100,7 @@ func _on_reset_creep_button_up() -> void:
 	
 	_update_debug_menu(
 		str(character.get_position()),
-		str(pathfinding.map.world_to_map_pos(character.get_position())),
+		str(pathfinding.map.pos_to_tile(character.get_position())),
 		"", "",
 		str(_grid_path_to_world_path(character.pathfinding_aware.path)), str(character.pathfinding_aware.path)
 		)
