@@ -29,4 +29,6 @@ script = null
 
 [node name="collision" type="CollisionShape3D" parent="body" unique_id=1498321326]
 
-[node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="." unique_id=17152456]
+[node name="tree_multimesh" type="MultiMeshInstance3D" parent="." unique_id=17152456]
+
+[node name="wall_multimesh" type="MultiMeshInstance3D" parent="." unique_id=2093862847]

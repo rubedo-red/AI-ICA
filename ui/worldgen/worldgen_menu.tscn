@@ -31,7 +31,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1.0
 step = 0.0
-value = 0.35
+value = 0.375
 
 [node name="Label2" type="Label" parent="Sliders" unique_id=1873530369]
 layout_mode = 2
@@ -51,10 +51,10 @@ horizontal_alignment = 2
 
 [node name="cellsize_slider" type="HSlider" parent="Sliders" unique_id=1736898155]
 layout_mode = 2
-min_value = 7.5
-max_value = 30.0
+min_value = 4.0
+max_value = 16.0
 step = 0.5
-value = 10.5
+value = 6.0
 
 [node name="Label3" type="Label" parent="Sliders" unique_id=873264722]
 layout_mode = 2
@@ -63,9 +63,9 @@ horizontal_alignment = 2
 
 [node name="width_slider" type="HSlider" parent="Sliders" unique_id=1380607678]
 layout_mode = 2
-min_value = 4.0
-max_value = 32.0
-value = 16.0
+min_value = 16.0
+max_value = 64.0
+value = 32.0
 
 [node name="Label5" type="Label" parent="Sliders" unique_id=865637101]
 layout_mode = 2
@@ -74,9 +74,9 @@ horizontal_alignment = 2
 
 [node name="height_slider" type="HSlider" parent="Sliders" unique_id=903932870]
 layout_mode = 2
-min_value = 4.0
-max_value = 32.0
-value = 16.0
+min_value = 16.0
+max_value = 64.0
+value = 32.0
 
 [node name="Label7" type="Label" parent="Sliders" unique_id=15973460]
 layout_mode = 2
@@ -85,9 +85,9 @@ horizontal_alignment = 2
 
 [node name="amplification_slider" type="HSlider" parent="Sliders" unique_id=1334876522]
 layout_mode = 2
-min_value = 4.0
-max_value = 36.0
-value = 12.0
+min_value = 8.0
+max_value = 64.0
+value = 24.0
 
 [node name="Label8" type="Label" parent="Sliders" unique_id=1922976403]
 layout_mode = 2
@@ -98,7 +98,7 @@ horizontal_alignment = 2
 layout_mode = 2
 min_value = 8.0
 max_value = 32.0
-value = 16.0
+value = 10.0
 
 [node name="Label6" type="Label" parent="Sliders" unique_id=1630643349]
 layout_mode = 2

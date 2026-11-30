@@ -31,6 +31,18 @@ layout_mode = 2
 map = NodePath("../../Map")
 
 [node name="Map" parent="." unique_id=829619776 instance=ExtResource("3_gyfs4")]
+geometry_enable = null
+width = null
+height = null
+tree_density = null
+cell_size = null
+cell_resolution = null
+amplification = null
+seed = null
+land_height = null
+mountain_height = null
+noise_resolution = null
+biome_ease_height = null
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1705001911]
 environment = SubResource("Environment_gyfs4")
