@@ -10,6 +10,7 @@ extends HBoxContainer
 
 # Pathfinding settings
 @onready var algorithm_selector: OptionButton = $PathfindingButtons/AlgorithmSelectionContainer/OptionButton
+@onready var auto_move_creep: CheckBox = $PathfindingButtons/AutoMoveCreepCheckBox
 
 # Pathfinding Information
 @onready var creep_position_label: Label = $PathfindingInformationContainer/CreepPositionLabel
@@ -49,17 +50,17 @@ func _on_start_algorithm_button_up() -> void:
 	# TODO: Warning because get_node() returns a node type, but we want an OptionButton type
 	match algorithm_selector.get_selected():
 		0:
-			character.pathfinding_aware.path = pathfinding.find_path(
+			character.pathfinding_aware.path = pathfinding.map.tiles_to_world_positions(pathfinding.find_path(
 				character.get_position(),
 				end_point.get_position(),
 				pathfinding.Algorithm.BREADTH_FIRST_SEARCH
-			)
+			))
 		1:
-			character.pathfinding_aware.path = pathfinding.find_path(
+			character.pathfinding_aware.path = pathfinding.map.tiles_to_world_positions(pathfinding.find_path(
 				character.get_position(),
 				end_point.get_position(),
 				pathfinding.Algorithm.DEPTH_FIRST_SEARCH
-			)
+			))
 		2:
 			pass
 		3:
@@ -70,23 +71,27 @@ func _on_start_algorithm_button_up() -> void:
 	_update_debug_menu(
 		str(character.get_position()), str(pathfinding.map.pos_to_tile(character.get_position())),
 		str(end_point.get_position()), str(pathfinding.map.pos_to_tile(end_point.get_position())),
-		str(_grid_path_to_world_path(character.pathfinding_aware.path)), str(character.pathfinding_aware.path)
+		str(character.pathfinding_aware.path), str(pathfinding.map.positions_to_tiles(character.pathfinding_aware.path))
 		)
 
 
 # TODO: We need to ensure we don't run this when the creep isn't [PathfindingAware]
 func _on_creep_go_to_next_position_button_up() -> void:
+	if auto_move_creep.is_pressed():
+		character.pathfinding_aware._start_secret_debug_timer()
+		return
+	
 	character.pathfinding_aware.current_path_index += 1
 	
 	if character.pathfinding_aware.path.is_empty():
 		push_error("Path is empty. Please run an algorithm!")
 		return
 	
-	if not character.pathfinding_aware.current_path_index < character.pathfinding_aware.path.size() - 1:
+	if not character.pathfinding_aware.current_path_index < character.pathfinding_aware.path.size():
 		push_warning("At the end of the path!")
 		return
 	
-	character.set_position(pathfinding.map.tile_to_world_position(character.pathfinding_aware.path[character.pathfinding_aware.current_path_index], true))
+	character.set_position(character.pathfinding_aware.path[character.pathfinding_aware.current_path_index])
 	#print_debug(character.pathfinding_aware.current_path_index)
 	#print_debug(character.pathfinding_aware.path[character.pathfinding_aware.current_path_index])
 	
@@ -102,7 +107,7 @@ func _on_reset_creep_button_up() -> void:
 		str(character.get_position()),
 		str(pathfinding.map.pos_to_tile(character.get_position())),
 		"", "",
-		str(_grid_path_to_world_path(character.pathfinding_aware.path)), str(character.pathfinding_aware.path)
+		str(character.pathfinding_aware.path), str(pathfinding.map.positions_to_tiles(character.pathfinding_aware.path))
 		)
 
 
@@ -165,7 +170,7 @@ func creep_grid_movement(direction: Vector2i) -> void:
 		push_warning("This would move us out of map bounds. Not moving.")
 		return
 	
-	character.set_position(pathfinding.map.tile_to_world_position(current_tile + direction))
+	character.set_position(pathfinding.map.tile_to_world_position(current_tile + direction, true))
 #endregion
 
 
@@ -187,11 +192,3 @@ func _update_debug_menu(
 		path_label.set_text("Path: " + str(real_path))
 	if grid_path != "":
 		path_on_grid_label.set_text("Path on Grid: " + str(grid_path))
-
-
-func _grid_path_to_world_path(grid_path: Array[Vector2i]) -> Array[Vector3]:
-	var tmp_path: Array[Vector3] = []
-	for vec: Vector2i in grid_path:
-		tmp_path.push_back(pathfinding.map.tile_to_world_position(vec))
-	
-	return tmp_path

@@ -34,8 +34,14 @@ func _ready() -> void:
 ## @experimental
 ## Prepares a given pathfinding_aware node so it can be used in pathfinding without issue.
 ## First it snaps the node to the grid.
-func prepare(in_node: Node3D) -> void:
+func prepare(in_node: Node3D, debug: bool = true) -> void:
+	if debug:
+		print_debug("Node used to be at ", in_node.get_position())
+	
 	in_node.set_position(map.tile_to_world_position(map.pos_to_tile(in_node.get_position())))
+	
+	if debug:
+		print_debug("And now Node is at ", in_node.get_position())
 
 
 ## Takes in 2 positions and finds a path between them using the requested algorithm.
