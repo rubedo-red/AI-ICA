@@ -71,6 +71,8 @@ func _spawn_boid(newPosition: Vector3, id: int) -> void:
 func _ready() -> void:
 	#manager = $"../UnitManager"
 	#map = $"../Map"
+	print(global_position)
+	
 	add_manager()
 	var b_mat := StandardMaterial3D.new()
 	var m = $MeshInstance3D

@@ -1,6 +1,8 @@
 extends Node
 class_name UnitManager
 
+@export var other_manager: UnitManager
+
 var units: Array[Node3D]
 var army_colour
 var army_colour_a_0
@@ -21,6 +23,7 @@ func spawn_unit(newPosition:Vector3) ->void:
 	instance.map = $"../Map"
 	instance.startingBoids = 10
 	instance.cohesionSize=3
+	instance.seperationSize = 0.6
 	add_child(instance)
 	add_unit(instance)
 
@@ -37,6 +40,20 @@ func remove_unit(unit: Node3D) -> void:
 
 func get_units() -> Array[Node3D]:
 	return units
+
+func find_nearest_other_unit(unit: Node3D) -> Unit:
+	var dist
+	var closestDist
+	var c_unit
+	for e_unit in get_other_units():
+		dist = unit.global_position.distance_to(e_unit.global_position)
+		if closestDist == null or dist < closestDist:
+			closestDist = dist
+			c_unit = e_unit
+	return c_unit
+
+func get_other_units() -> Array[Node3D]:
+	return other_manager.get_units()
 
 func get_overlapping_units(unit: Node3D) -> Array[Node3D]:
 	var overlapping_units: Array[Node3D]
