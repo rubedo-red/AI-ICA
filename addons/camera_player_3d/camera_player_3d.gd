@@ -19,7 +19,7 @@ extends CharacterBody3D
 @export var sensitivity: Vector2 = Vector2.ONE
 @export var invert_mouse_y: bool = false
 @export_subgroup("Body")
-@export var speed_modifier: float = 1.0
+@export var speed_modifier: float = 4.0
 @export var friction: float = 0.5
 # NOTE: Don't forget to negate gravity!
 @export var gravity: float = -0
@@ -28,6 +28,7 @@ extends CharacterBody3D
 @export var terminal_velocity: Vector2 = Vector2.ONE
 @export_category("Debug")
 @export var print_velocity: bool = false
+@export var collision_disabled: bool = false
 
 # TODO: I don't like having these global :\
 var move_vector: Vector2 = Vector2.ZERO
@@ -89,8 +90,20 @@ func _input(event: InputEvent) -> void:
 				var hit_pos = raycast.get_collision_point()
 				print(hit_pos)
 				enemy_manager.spawn_unit(hit_pos/2)
+	
+	# Toggle collision
+	if Input.is_action_just_pressed("camera_player_3d_disable_collision"):
+		_disable_collision(not collision_disabled)
+	
+	# TODO: Poorly implemented!
+	if Input.get_action_strength("camera_player_3d_sprint"):
+		speed_modifier = 64
+	else:
+		speed_modifier = 4
 
 
+func _ready() -> void:
+	_disable_collision(collision_disabled)
 
 
 func _physics_process(_delta: float) -> void:
@@ -142,3 +155,11 @@ func look(mouse_delta: Vector2) -> void:
 	rotation.y = hold_y
 	
 	rotation.z = 0.0
+
+
+## Enable or disable the camera's collision. Returns CollisionShape3D.is_disabled()
+func _disable_collision(value: bool) -> bool:
+	collision_disabled = value
+	$CollisionShape3D.set_deferred("disabled", value)
+	
+	return $CollisionShape3D.is_disabled()
