@@ -31,7 +31,8 @@ func _on_world_regen() -> void:
 		var rect := tile.get_node("color")
 		match cell:
 			Map.terrain_types.land:
-				rect.color = Color(0.0, 0.8, 0.0, 1.0)
+				if map.bridge_cells.has(i): rect.color = Color(0.832, 0.561, 0.417, 1.0)
+				else: rect.color = Color(0.0, 0.8, 0.0, 1.0)
 			Map.terrain_types.water:
 				rect.color = Color(0.299, 0.57, 1.0, 1.0)
 			Map.terrain_types.mountain:

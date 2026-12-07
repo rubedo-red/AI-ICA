@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dtsl218sxk3l1"]
+
+[ext_resource type="Script" uid="uid://b5qebxu5wifnx" path="res://army.gd" id="1_ui4cl"]
+[ext_resource type="Script" uid="uid://c7n762as2otnv" path="res://Flocking/unit_manager.gd" id="2_i3i8r"]
+
+[node name="Army" type="Node3D" unique_id=961412827]
+script = ExtResource("1_ui4cl")
+
+[node name="UnitManager" type="Node" parent="." unique_id=706476377]
+script = ExtResource("2_i3i8r")
+metadata/_custom_type_script = "uid://c7n762as2otnv"

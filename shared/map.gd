@@ -15,6 +15,7 @@ signal map_regenerated
 @onready var water = $water.mesh as PlaneMesh
 @onready var trees = $tree_multimesh
 @onready var walls = $wall_multimesh
+@onready var bridges = $bridge_multimesh
 @export var amplification: float = 24.0
 @export var seed: int = 0
 @export var no_mans_land_size: int = 10
@@ -26,6 +27,7 @@ var height_noise: FastNoiseLite = FastNoiseLite.new()
 var biome_noise: FastNoiseLite = FastNoiseLite.new()
 var tree_noise: FastNoiseLite = FastNoiseLite.new()
 var cells : PackedByteArray = [0]
+var bridge_cells: Array[int]
 @export var biome_ease_height := 0.15
 
 const wall_model : ArrayMesh = preload("res://assets/models/wall.res")
@@ -130,6 +132,30 @@ func create_foliage():
 			i+=1
 	trees.multimesh = multimesh
 	
+func create_bridge_multimesh():
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = BoxMesh.new()
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.74, 0.501, 0.369, 1.0)
+	multimesh.mesh.surface_set_material(0, mat)
+	multimesh.instance_count = bridge_cells.size()
+	var count: int = 0
+	for i in bridge_cells:
+		var collision := CollisionShape3D.new()
+		collision.shape = BoxShape3D.new()
+		var trans: Transform3D = Transform3D(Basis.from_scale(Vector3(cell_size*1.5, 0.2, cell_size*1.5)), Vector3(
+			(i%width) * cell_size - ((width-1.0)*cell_size)/2.0,
+			0.500,
+			(i/width) * cell_size - ((height-1.0)*cell_size)/2.0
+		))
+		var s = StaticBody3D.new()
+		s.transform = trans
+		s.add_child(collision)
+		add_child(s)
+		multimesh.set_instance_transform(count, trans)
+		count += 1
+	bridges.multimesh = multimesh
 
 func update_mesh():
 	var plane := PlaneMesh.new()
@@ -243,24 +269,29 @@ func create_walls():
 		)))
 		current += 1
 	walls.multimesh = multimesh
-		
+
 
 func regenerate_map():
+	bridge_cells.clear()
 	biome_noise.seed = seed
 	height_noise.seed = seed + 1
 	tree_noise.seed = seed + 2
 	generate_grid()
+	postprocess_grid()
 	if (geometry_enable):
 		update_mesh()
 		create_foliage()
+		create_bridge_multimesh()
 		create_walls()
 	map_regenerated.emit()
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if (seed == 0):
 		seed = randi()
 	regenerate_map()
+
 
 func generate_grid():
 	cells.clear()
@@ -278,8 +309,87 @@ func generate_grid():
 			cells[i] = terrain_types.land
 		else:
 			cells[i] = terrain_types.mountain
+
+
+func postprocess_grid():
+	var land_tiles : Array[int]
+	land_tiles.resize(width*height)
+	var num_land_tiles : int = 0
+	for i in (width*height):
+		if (cells[i] != terrain_types.water): 
+			land_tiles[num_land_tiles] = i
+			num_land_tiles += 1
+	if (num_land_tiles == 0): return
+	land_tiles.resize(num_land_tiles)
+	var landmass: Array[int] = get_landmass(land_tiles[randi_range(0, num_land_tiles-1)])
+	while (true):
+		for i in landmass:
+			if (land_tiles.has(i)): 
+				land_tiles.remove_at(land_tiles.find(i, false))
+				num_land_tiles -= 1
+		if (land_tiles.size() == 0): break
+		var next_landmass : Array[int] = get_landmass(land_tiles[randf_range(0, num_land_tiles-1)])
+		landmass.append_array(create_bridge(landmass, next_landmass))
+		landmass.append_array(next_landmass)
+
+
+func create_bridge(a: Array[int], b: Array[int]) -> Array[int]:
+	print("create bridge")
+	var p1 = a[randi_range(0, a.size()-1)]
+	var p2 = b[randi_range(0, b.size()-1)]
+	var line: Array[Vector2i] = Geometry2D.bresenham_line(Vector2i(p1%width, p1/width), Vector2i(p2%width, p2/width))
+	var new_tiles: Array[int]
+	for v in line:
+		var i : int = v.x + v.y*width
+		if (a.count(i) == 0 and b.count(i) == 0): 
+			new_tiles.append(i)
+			bridge_cells.append(i)
+			cells[i] = terrain_types.land
+	return new_tiles
+
+
+func get_landmass(cell: int) -> Array[int]:
+	print("get landmass")
+	var landmass: Array[int]
+	landmass.append(cell)
+	traverse_land(cell, landmass)
+	return landmass
+
+
+func traverse_land(current: int, traversed: Array[int]):
+	var adjacent = get_adjacent_tiles(current)
+	for i in adjacent:
+		if cells[i] != terrain_types.water and traversed.count(i) == 0: 
+			traversed.append(i)
+			traverse_land(i, traversed)
+
+
+func get_adjacent_tiles(tile: int) -> Array[int]:
+	if (!tile_index_is_valid(tile)): return []
+	var x: int = tile%width
+	var y: int = tile/width
+	var adjacent: Array[int]
+	if (x > 0):
+		adjacent.append((x-1)+(y*width))
+	if (x < width-1):
+		adjacent.append((x+1)+(y*width))
+	if (y > 0):
+		adjacent.append((y-1)*width+x)
+	if (y < height-1):
+		adjacent.append((y+1)*width+x)
+	return adjacent
+	
 	
 
+func tile_location_is_valid(loc: Vector2i) -> bool:
+	if (loc.x < 0 or loc.x >= width): return false	
+	if (loc.y < 0 or loc.y >= height): return false	
+	return true
+
+func tile_index_is_valid(tile: int) -> bool:
+	if (tile < 0 or tile >= cells.size()): return false
+	return true
+	
 
 # Inverse of pos_to_tile
 # Example to convert the map position a tile a creep is on to a world position 
