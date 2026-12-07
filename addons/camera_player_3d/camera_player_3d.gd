@@ -91,11 +91,11 @@ func _input(event: InputEvent) -> void:
 				print(hit_pos)
 				enemy_manager.spawn_unit(hit_pos/2)
 	
-	# Toggle collision
+	# Toggle collision - Keybind is Numpad 9!
 	if Input.is_action_just_pressed("camera_player_3d_disable_collision"):
 		_disable_collision(not collision_disabled)
 	
-	# TODO: Poorly implemented!
+	# TODO: Poorly implemented! - Keybind is Left Shift
 	if Input.get_action_strength("camera_player_3d_sprint"):
 		speed_modifier = 64
 	else:
