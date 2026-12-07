@@ -18,6 +18,8 @@ func _ready() -> void:
 		cell_rect.color = Color(1.0, 0.0, 0.0, 1.0)
 	map.map_regenerated.connect(_on_world_regen)
 
+var territory_color_strength = 0.0
+
 func _on_world_regen() -> void:
 	for c in cells.get_children():
 		cells.remove_child(c)
@@ -29,14 +31,24 @@ func _on_world_regen() -> void:
 		var rect := tile.get_node("color")
 		match cell:
 			Map.terrain_types.land:
-				rect.color = Color(0.0, 0.8, 0.0, 1.0)
+				if map.bridge_cells.has(i): rect.color = Color(0.832, 0.561, 0.417, 1.0)
+				else: rect.color = Color(0.0, 0.8, 0.0, 1.0)
 			Map.terrain_types.water:
 				rect.color = Color(0.299, 0.57, 1.0, 1.0)
 			Map.terrain_types.mountain:
 				rect.color = Color(0.523, 0.606, 0.74, 1.0) 
+		var faction := map.get_tile_faction(i)
+		if (((i%map.width)%2 == 0) != ((i/map.width) % 2 == 0)):
+			match faction:
+				Map.faction_tile_type.ally:
+					rect.color = rect.color.lerp(Color(1.0, 0.368, 0.3, 1.0), 0.3)
+				Map.faction_tile_type.enemy:
+					rect.color = rect.color.lerp( Color(0.575, 0.299, 1.0, 1.0), 0.3)
 		cells.add_child(tile)
 	
 
+var timer: float = 0.0
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	pass
+	timer += delta
+	territory_color_strength = sin(timer)

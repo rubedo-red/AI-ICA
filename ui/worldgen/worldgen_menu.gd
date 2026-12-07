@@ -10,6 +10,7 @@ extends Control
 @onready var amplification_slider: HSlider = $Sliders/amplification_slider
 @onready var size_slider: HSlider = $Sliders/cellsize_slider
 @onready var generate_button: Button = $Button
+@onready var nomans_slider: HSlider = $Sliders/no_mans_slider
 @onready var map : Map = $Map
 
 func _ready() -> void:
@@ -24,6 +25,13 @@ func _ready() -> void:
 	resolution_slider.drag_ended.connect(change_resolution)
 	amplification_slider.drag_ended.connect(change_amplification)
 	generate_button.button_down.connect(generate_world)
+	nomans_slider.drag_ended.connect(change_nomans)
+	
+func change_nomans(changed: bool):
+	if (changed):
+		nomans_slider.value = min(max(map.width, map.height) - 2, nomans_slider.value)
+		map.no_mans_land_size = nomans_slider.value
+		map.regenerate_map()
 	
 func generate_world() -> void:
 	var gamescene = preload("res://main_scene.tscn").instantiate()
@@ -36,6 +44,7 @@ func generate_world() -> void:
 	gamemap.noise_resolution = resolution_slider.value
 	gamemap.amplification = amplification_slider.value
 	gamemap.cell_size = size_slider.value
+	gamemap.no_mans_land_size = nomans_slider.value
 	var tree := get_tree()
 	var current := tree.current_scene
 	tree.root.add_child(gamescene)
@@ -78,6 +87,8 @@ func change_size(changed: bool) -> void:
 	if changed:
 		map.width = width_slider.value
 		map.height = height_slider.value
+		nomans_slider.value = min(max(map.width, map.height) - 2, nomans_slider.value)
+		map.no_mans_land_size = nomans_slider.value
 		map.regenerate_map()
 
 func randomize_seed() -> void:

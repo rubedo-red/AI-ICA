@@ -78,3 +78,5 @@ other_manager = NodePath("../EnemyUnitManager")
 
 [node name="EnemyUnitManager" parent="." unique_id=1144866179 node_paths=PackedStringArray("other_manager") instance=ExtResource("5_8mm7a")]
 other_manager = NodePath("../UnitManager")
+
+[node name="Node" type="Node" parent="." unique_id=1080619648]
