@@ -42,7 +42,7 @@ func remove_unit(unit: Node3D) -> void:
 func get_units() -> Array[Node3D]:
 	return units
 
-func find_nearest_other_unit(unit: Node3D) -> Unit:
+func find_nearest_other_unit(unit: Node3D) -> Unit: 
 	var dist
 	var closestDist
 	var c_unit
