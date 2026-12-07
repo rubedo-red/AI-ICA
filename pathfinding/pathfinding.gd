@@ -46,7 +46,8 @@ func prepare(in_node: Node3D, debug: bool = true) -> void:
 
 ## Takes in 2 positions and finds a path between them using the requested algorithm.
 ## Returned paths are NOT guarenteed to be valid and may be empty.
-func find_path(unit_position: Vector3, destination_position: Vector3, algorithm: Algorithm) -> Array[Vector2i]:
+## Reserved Tiles are tiles that are to be avoided as they are taked by another unit or by the map.
+func find_path(unit_position: Vector3, destination_position: Vector3, algorithm: Algorithm, reserved_tiles: Array[Vector2i] = []) -> Array[Vector2i]:
 	_update_debug_menu.emit(str(unit_position), "", str(destination_position))
 	
 	var path: Array[Vector2i] = []
