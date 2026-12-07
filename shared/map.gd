@@ -144,9 +144,10 @@ func create_bridge_multimesh():
 	for i in bridge_cells:
 		var collision := CollisionShape3D.new()
 		collision.shape = BoxShape3D.new()
-		var trans: Transform3D = Transform3D(Basis.from_scale(Vector3(cell_size*1.5, 0.2, cell_size*1.5)), Vector3(
+		var trans: Transform3D = Transform3D(Basis.from_scale(Vector3(cell_size*1.5, 0.2, cell_size*1.5)), 
+		Vector3(
 			(i%width) * cell_size - ((width-1.0)*cell_size)/2.0,
-			0.500,
+			0.500 - 0.2*0.5,
 			(i/width) * cell_size - ((height-1.0)*cell_size)/2.0
 		))
 		var s = StaticBody3D.new()

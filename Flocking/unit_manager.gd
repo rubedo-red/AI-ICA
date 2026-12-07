@@ -3,6 +3,7 @@ class_name UnitManager
 
 @export var other_manager: UnitManager
 
+
 var units: Array[Node3D]
 var army_colour
 var army_colour_a_0

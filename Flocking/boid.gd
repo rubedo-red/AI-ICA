@@ -150,11 +150,18 @@ func _bubble_repulsion_test(delta: float, strength: float) -> bool:
 # Pulls the boid to its desired height (0.5)
 func _height_test(delta: float, strength: float)->bool:
 	#mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
+	
+	if global_position.y <-0.5 or global_position.y > 3:
+		unit.remove_boid(self)
 	if !is_zero_approx(global_position.y - 0.5):
 		#mat.albedo_color = Color(0.0, 12.051, 0.0, 1.0)
 		var targetPos:Vector3
 		var closestPos:Vector3
 		const EPSILON:=0.01
+		if raycast.is_colliding():
+			var result = raycast.get_collider()
+			
+		
 		
 		#print(copyBoids.size())
 		for boid in copyBoids:
@@ -196,7 +203,7 @@ func _process(delta: float) -> void:
 		var ground_point = raycast.get_collision_point()
 		global_position.y = ground_point.y
 
-	var height:bool = _height_test(delta,3)
+	var height:bool = _height_test(delta,1.5)
 	
 	
 	var repulsion:bool = _bubble_repulsion_test(delta,1.5)

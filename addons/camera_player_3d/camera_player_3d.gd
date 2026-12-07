@@ -5,6 +5,8 @@ extends CharacterBody3D
 @export var manager: UnitManager
 @export var enemy_manager: UnitManager
 
+@export var map: Map
+
 ## The player maintains their Y level while moving and looking.
 ## They will go up and down using the upwards and downwards input actions.
 
@@ -70,25 +72,42 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var screen_pos = get_viewport().get_mouse_position()
 		var world_pos = _screen_to_world(screen_pos)
-		if raycast.is_colliding():
-			print(world_pos)
+		
 		raycast.target_position = raycast.get_parent().to_local(world_pos)*1.1
 		
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			if raycast.is_colliding():
-				print("Unit Spawned")
 				var hit_pos = raycast.get_collision_point()
-				print(hit_pos)
-				manager.spawn_unit(hit_pos/2)
+				if hit_pos.y <0.45 or hit_pos.y >0.55:
+					print("Invalid Location - Wrong Elevation")
+				else:
+					if map.get_tile_faction_at_position(hit_pos) == 0:
+						manager.spawn_unit(hit_pos/2)
+					elif map.get_tile_faction_at_position(hit_pos) == 1:
+						print ("Invalid Location - Enemy Territory")
+					elif map.get_tile_faction_at_position(hit_pos) == 2:
+						print ("Invalid Location - No Mans Land")
+					else:
+						print ("Invalid Location - No Enum")
 	
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
 		if event.pressed:
 			if raycast.is_colliding():
-				print("Enemy Unit Spawned")
 				var hit_pos = raycast.get_collision_point()
-				print(hit_pos)
-				enemy_manager.spawn_unit(hit_pos/2)
+				if hit_pos.y <0.45 or hit_pos.y >0.55:
+					print("Invalid Location - Wrong Elevation")
+				else:
+					if map.get_tile_faction_at_position(hit_pos) == 1:
+						enemy_manager.spawn_unit(hit_pos/2)
+					elif map.get_tile_faction_at_position(hit_pos) == 0:
+						print ("Invalid Location - Enemy Territory")
+					elif map.get_tile_faction_at_position(hit_pos) == 2:
+						print ("Invalid Location - No Mans Land")
+					else:
+						print ("Invalid Location - No Enum")
+				
+				
 
 
 

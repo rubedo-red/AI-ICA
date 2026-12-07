@@ -34,18 +34,6 @@ layout_mode = 2
 map = NodePath("../../Map")
 
 [node name="Map" parent="." unique_id=829619776 instance=ExtResource("3_gyfs4")]
-geometry_enable = null
-width = null
-height = null
-tree_density = null
-cell_size = null
-cell_resolution = null
-amplification = null
-seed = null
-land_height = null
-mountain_height = null
-noise_resolution = null
-biome_ease_height = null
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1705001911]
 environment = SubResource("Environment_gyfs4")
@@ -58,10 +46,11 @@ shadow_enabled = true
 transform = Transform3D(1, 0, 0, 0, 0.7382656, 0.6745101, 0, -0.6745101, 0.7382656, 0, 4.6849823, 5.443174)
 current = true
 
-[node name="CameraPlayer3D" parent="." unique_id=1844049760 node_paths=PackedStringArray("manager", "enemy_manager") instance=ExtResource("2_2c62f")]
+[node name="CameraPlayer3D" parent="." unique_id=1844049760 node_paths=PackedStringArray("manager", "enemy_manager", "map") instance=ExtResource("2_2c62f")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1)
 manager = NodePath("../UnitManager")
 enemy_manager = NodePath("../EnemyUnitManager")
+map = NodePath("../Map")
 speed_modifier = 10.0
 
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=2071049072]

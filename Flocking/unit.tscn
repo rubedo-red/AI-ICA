@@ -14,14 +14,6 @@ rings = 10
 
 [node name="Unit" type="CharacterBody3D" unique_id=1300394952]
 script = ExtResource("1_btf8p")
-stop = null
-boid_colour = null
-boid_accessory_0_colour = null
-boid_accessory_1_colour = null
-pullStrength = null
-cohesionSize = null
-seperationSize = null
-startingBoids = null
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=835088675]
 mesh = SubResource("SphereMesh_3pcld")

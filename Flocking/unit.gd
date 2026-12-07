@@ -35,18 +35,23 @@ func add_manager() -> void:
 func remove_unit() -> void:
 	if manager:
 		manager.remove_unit(self)
+		self.queue_free()
 
 func remove_boid_front() -> void:
 	if boidArray.is_empty():
 		remove_unit()
+	var removed = boidArray.front()
 	boidArray.pop_front()
+	removed.queue_free()
 	if boidArray.is_empty():
 		remove_unit()
 
-func remove_boid_random() -> void:
+func remove_boid(boid: Node3D) -> void:
 	if boidArray.is_empty():
 		remove_unit()
-	boidArray.pop_at(randi()%boidArray.size())
+	var removed = boid
+	boidArray.erase(removed)
+	removed.queue_free()
 	if boidArray.is_empty():
 		remove_unit()
 
@@ -84,7 +89,9 @@ func _enemy_boid_test(delta:float) -> void:
 	var overlapping_units = manager.get_overlapping_other_units(self)
 	if overlapping_units.is_empty():
 		return 
-	print("Overlapping with: ", overlapping_units.size())
+	if randi() % 30 == 0:
+		remove_boid_front()
+
 
 
 # Called when the node enters the scene tree for the first time.
