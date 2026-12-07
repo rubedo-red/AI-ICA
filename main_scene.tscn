@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://dxuybmetfqdwu"]
 
-[ext_resource type="PackedScene" uid="uid://ytodv04oaor" path="res://unit.tscn" id="1_0f027"]
 [ext_resource type="PackedScene" uid="uid://blpxanrcaask2" path="res://addons/camera_player_3d/camera_player_3d.tscn" id="2_2c62f"]
 [ext_resource type="PackedScene" uid="uid://qwr66yprcsrl" path="res://shared/map.tscn" id="3_gyfs4"]
-[ext_resource type="PackedScene" uid="uid://snwuuappgr5n" path="res://unit_manager.tscn" id="5_8mm7a"]
+[ext_resource type="PackedScene" uid="uid://snwuuappgr5n" path="res://Flocking/unit_manager.tscn" id="5_8mm7a"]
+[ext_resource type="PackedScene" uid="uid://bo44a0saf13ub" path="res://ui/worldgen/map_preview.tscn" id="5_hq1ik"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0f027"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -17,13 +17,35 @@ background_mode = 2
 sky = SubResource("Sky_2c62f")
 glow_enabled = true
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_un08l"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_un08l"]
+
 [node name="MainScene" type="Node3D" unique_id=452344012]
 
+[node name="AspectRatioContainer" type="AspectRatioContainer" parent="." unique_id=864144460]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 160.0
+offset_bottom = 160.0
+
+[node name="MapPreview" parent="AspectRatioContainer" unique_id=1960605651 node_paths=PackedStringArray("map") instance=ExtResource("5_hq1ik")]
+layout_mode = 2
+map = NodePath("../../Map")
+
 [node name="Map" parent="." unique_id=829619776 instance=ExtResource("3_gyfs4")]
-width = 10
-height = 10
-cell_size = 10.0
-cell_resolution = 64.0
+geometry_enable = null
+width = null
+height = null
+tree_density = null
+cell_size = null
+cell_resolution = null
+amplification = null
+seed = null
+land_height = null
+mountain_height = null
+noise_resolution = null
+biome_ease_height = null
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1705001911]
 environment = SubResource("Environment_gyfs4")
@@ -32,40 +54,29 @@ environment = SubResource("Environment_gyfs4")
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
 shadow_enabled = true
 
-[node name="Unit" parent="." unique_id=1300394952 node_paths=PackedStringArray("map", "manager") instance=ExtResource("1_0f027")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8203735, 5.3642287, -0.4243827)
-boid_colour = Color(0.90614444, 0.7873415, 0, 1)
-pullStrength = 1.0
-cohesionSize = 2.5
-seperationSize = 0.6
-map = NodePath("../Map")
-manager = NodePath("../unit_manager")
-
-[node name="Unit2" parent="." unique_id=1447404459 node_paths=PackedStringArray("map", "manager") instance=ExtResource("1_0f027")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4215886, 5.3642287, -0.4352228)
-boid_colour = Color(4.6205523e-06, 0.60297203, 0.6765142, 1)
-pullStrength = 2.0
-cohesionSize = 2.5
-seperationSize = 0.6
-map = NodePath("../Map")
-manager = NodePath("../unit_manager")
-
 [node name="Camera3D" type="Camera3D" parent="." unique_id=509767697]
 transform = Transform3D(1, 0, 0, 0, 0.7382656, 0.6745101, 0, -0.6745101, 0.7382656, 0, 4.6849823, 5.443174)
 current = true
 
-[node name="CameraPlayer3D" parent="." unique_id=1844049760 instance=ExtResource("2_2c62f")]
+[node name="CameraPlayer3D" parent="." unique_id=1844049760 node_paths=PackedStringArray("manager", "enemy_manager") instance=ExtResource("2_2c62f")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1)
+manager = NodePath("../UnitManager")
+enemy_manager = NodePath("../EnemyUnitManager")
 speed_modifier = 10.0
-terminal_velocity = Vector3(10, 10, 10)
 
-[node name="unit_manager" parent="." unique_id=1289173865 instance=ExtResource("5_8mm7a")]
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=2071049072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 10, 10)
 
-[node name="Unit3" parent="." unique_id=693688820 node_paths=PackedStringArray("map", "manager") instance=ExtResource("1_0f027")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8203735, 5.3642287, -0.4243827)
-boid_colour = Color(0, 0.9490616, 0.29719758, 1)
-pullStrength = 1.0
-cohesionSize = 2.5
-seperationSize = 0.6
-map = NodePath("../Map")
-manager = NodePath("../unit_manager")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=39995652]
+shape = SubResource("BoxShape3D_un08l")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D/CollisionShape3D" unique_id=825021709]
+mesh = SubResource("BoxMesh_un08l")
+
+[node name="UnitManager" parent="." unique_id=1289173865 node_paths=PackedStringArray("other_manager") instance=ExtResource("5_8mm7a")]
+other_manager = NodePath("../EnemyUnitManager")
+
+[node name="EnemyUnitManager" parent="." unique_id=1144866179 node_paths=PackedStringArray("other_manager") instance=ExtResource("5_8mm7a")]
+other_manager = NodePath("../UnitManager")
+
+[node name="Node" type="Node" parent="." unique_id=1080619648]

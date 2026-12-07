@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://t7ygvn2r70k7"]
+
+[ext_resource type="Script" uid="uid://et3m5gnqgxja" path="res://Flocking/boid.gd" id="1_xur1n"]
+[ext_resource type="PackedScene" uid="uid://cdtihabsqsq7x" path="res://assets/models/Guy_v0.1.glb" id="2_rwlh6"]
+[ext_resource type="Texture2D" uid="uid://dibs7dl7bc63d" path="res://assets/models/Guy_v0_Material Base Color.png" id="3_dg2sk"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_btf8p"]
+albedo_texture = ExtResource("3_dg2sk")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0jd0q"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dg2sk"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2haji"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i75ld"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_73mfy"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7x0tw"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_un08l"]
+size = Vector3(0.1, 0.1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2wjsd"]
+resource_local_to_scene = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_un08l"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_2wjsd")
+size = Vector3(0.1, 0.1, 0.2)
+
+[node name="Boid" type="CharacterBody3D" unique_id=1807621701]
+script = ExtResource("1_xur1n")
+
+[node name="RayCast3D" type="RayCast3D" parent="." unique_id=2097475645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1652328, 0)
+target_position = Vector3(0, -75, 0)
+collide_with_areas = true
+debug_shape_custom_color = Color(1, 1, 1, 1)
+debug_shape_thickness = 1
+
+[node name="Guy_v0_1" parent="." unique_id=359717293 instance=ExtResource("2_rwlh6")]
+transform = Transform3D(-6.556708e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.556708e-08, 0, 0, 0)
+
+[node name="Body" parent="Guy_v0_1" index="0" unique_id=1271441812]
+surface_material_override/0 = SubResource("StandardMaterial3D_btf8p")
+
+[node name="Accessory_0" parent="Guy_v0_1" index="1" unique_id=24081421]
+surface_material_override/0 = SubResource("StandardMaterial3D_0jd0q")
+surface_material_override/1 = SubResource("StandardMaterial3D_dg2sk")
+
+[node name="Accessory_1" parent="Guy_v0_1" index="2" unique_id=1346911281]
+surface_material_override/0 = SubResource("StandardMaterial3D_2haji")
+surface_material_override/1 = SubResource("StandardMaterial3D_i75ld")
+
+[node name="Accessory_2" parent="Guy_v0_1" index="3" unique_id=258282481]
+surface_material_override/0 = SubResource("StandardMaterial3D_73mfy")
+surface_material_override/1 = SubResource("StandardMaterial3D_7x0tw")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=603293540]
+shape = SubResource("BoxShape3D_un08l")
+disabled = true
+debug_color = Color(18.328726, 0, 9.243387, 1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D" unique_id=1421480357]
+mesh = SubResource("BoxMesh_un08l")
+
+[node name="bLabel" type="Label3D" parent="CollisionShape3D/MeshInstance3D" unique_id=395443958]
+transform = Transform3D(-5, 0, -4.371139e-07, 0, 5, 0, 4.371139e-07, 0, -5, -0.001636371, 0.49959677, -0.10883427)
+pixel_size = 0.0006
+text = "Boid: "
+font_size = 60
+
+[node name="Arrow" type="Label3D" parent="CollisionShape3D/MeshInstance3D" unique_id=1779045847]
+transform = Transform3D(25, 0, 0, 0, 0.122503854, 24.999699, 0, -24.999699, 0.122503854, -0.008181855, 0.10268915, 0.20514423)
+pixel_size = 0.0001
+text = "V"
+font_size = 60
+
+[editable path="Guy_v0_1"]

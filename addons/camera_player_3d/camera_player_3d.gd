@@ -1,6 +1,10 @@
 @icon("camera_player_3d.svg")
 class_name CameraPlayer3D
 extends CharacterBody3D
+
+@export var manager: UnitManager
+@export var enemy_manager: UnitManager
+
 ## The player maintains their Y level while moving and looking.
 ## They will go up and down using the upwards and downwards input actions.
 
@@ -29,6 +33,28 @@ extends CharacterBody3D
 var move_vector: Vector2 = Vector2.ZERO
 var vertical_movement: float = 0.0
 
+@onready var raycast: RayCast3D = $Camera3D/RayCast3D
+
+func _screen_to_world(screen_pos: Vector2) -> Vector3:
+	var camera = $Camera3D
+	
+	if camera == null:
+		return Vector3.ZERO
+	
+	var origin: Vector3 = camera.project_ray_origin(screen_pos)
+	var direction : Vector3= camera.project_ray_normal(screen_pos)
+
+	var ray_length := 2000.0
+	var target := origin + direction * ray_length
+
+	var query := PhysicsRayQueryParameters3D.create(origin, target)
+	query.collide_with_areas = true
+	query.collide_with_bodies = true
+	var result := get_world_3d().direct_space_state.intersect_ray(query)
+	if result.has("position"):
+		return result["position"]
+	return target
+
 func _input(event: InputEvent) -> void:
 	move_vector = Input.get_vector("camera_player_3d_move_leftwards", "camera_player_3d_move_rightwards", "camera_player_3d_move_forwards", "camera_player_3d_move_backwards")
 	vertical_movement = Input.get_action_strength("camera_player_3d_move_upwards") - Input.get_action_strength("camera_player_3d_move_downwards")
@@ -40,10 +66,37 @@ func _input(event: InputEvent) -> void:
 			look((event as InputEventMouseMotion).screen_relative)
 	else:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		
+	if event is InputEventMouseMotion:
+		var screen_pos = get_viewport().get_mouse_position()
+		var world_pos = _screen_to_world(screen_pos)
+		if raycast.is_colliding():
+			print(world_pos)
+		raycast.target_position = raycast.get_parent().to_local(world_pos)*1.1
+		
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			if raycast.is_colliding():
+				print("Unit Spawned")
+				var hit_pos = raycast.get_collision_point()
+				print(hit_pos)
+				manager.spawn_unit(hit_pos/2)
+	
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
+		if event.pressed:
+			if raycast.is_colliding():
+				print("Enemy Unit Spawned")
+				var hit_pos = raycast.get_collision_point()
+				print(hit_pos)
+				enemy_manager.spawn_unit(hit_pos/2)
+
+
 
 
 func _physics_process(_delta: float) -> void:
 	move(move_vector)
+
+
 
 
 func move(vector: Vector2) -> void:

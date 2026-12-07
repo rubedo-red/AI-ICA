@@ -3,35 +3,70 @@ extends Node3D
 
 enum terrain_types { land, water, mountain }
 
-@export var width : int = 8
-		
-@export var height : int = 8
-		
-@export var cell_size: float = 8.0
+signal map_regenerated
 
-@export var cell_resolution: float = 32.0
-
+@export var geometry_enable : bool = true
+@export var width : int = 32
+@export var height : int = 32
+@export var tree_density : int = 1
+@export var cell_size: float = 6.0
+@export var cell_resolution: float = 4.0
 @onready var terrain = $terrain
-
+@onready var water = $water.mesh as PlaneMesh
+@onready var trees = $tree_multimesh
+@onready var walls = $wall_multimesh
+@onready var bridges = $bridge_multimesh
+@export var amplification: float = 24.0
+@export var seed: int = 0
+@export var no_mans_land_size: int = 10
+var no_mans_land_horizontal: bool = true
 @export_range(0.0, 1.0, 0.05) var land_height := 0.40
-@export_range(0.0, 1.0, 0.05) var mountain_height := 0.60
-
-@export var noise_resolution: float = 20.0
+@export_range(0.0, 1.0, 0.05) var mountain_height := 0.625
+@export var noise_resolution: float = 10.0
 var height_noise: FastNoiseLite = FastNoiseLite.new()
 var biome_noise: FastNoiseLite = FastNoiseLite.new()
-
+var tree_noise: FastNoiseLite = FastNoiseLite.new()
 var cells : PackedByteArray = [0]
-
+var bridge_cells: Array[int]
 @export var biome_ease_height := 0.15
 
+const wall_model : ArrayMesh = preload("res://assets/models/wall.res")
+
+enum faction_tile_type {
+	ally,
+	enemy,
+	no_mans_land
+}
+
+func get_tile_faction(tile: int) -> faction_tile_type:
+	var x: int = tile%width
+	var y: int = tile/width
+	if no_mans_land_horizontal:
+		var ally_side_size: int = (height-no_mans_land_size)/2
+		var enemy_side_size: int = height - (ally_side_size + no_mans_land_size)
+		if y < ally_side_size: return faction_tile_type.ally
+		if y < ally_side_size+no_mans_land_size: return faction_tile_type.no_mans_land
+		else: return faction_tile_type.enemy
+	else:
+		var ally_side_size: int = (width-no_mans_land_size)/2
+		var enemy_side_size: int = width - (ally_side_size + no_mans_land_size)
+		if x < ally_side_size: return faction_tile_type.ally
+		if x < ally_side_size+no_mans_land_size: return faction_tile_type.no_mans_land
+		else: return faction_tile_type.enemy
+	return faction_tile_type.no_mans_land
+
+func get_tile_faction_at_position(pos: Vector3) -> faction_tile_type:
+	var tile_loc := pos_to_tile(pos)
+	return get_tile_faction(tile_loc.y * width + tile_loc.x)
+
 func biome_value_to_height(val: float) -> float:
-	var m = 1.0
+	var m = amplification
 	var l = 0.0
-	var w = -0.5
+	var w = -amplification * 0.75
 	var result = 0.0
 	
 	if (val > mountain_height+biome_ease_height):
-		result = m
+		result = lerpf(m , m*4, (val-(mountain_height+biome_ease_height))) 
 	elif (val > mountain_height):
 		result = lerpf(l, m, (1.0/biome_ease_height)*(val-(mountain_height)))
 	elif (val > land_height):
@@ -42,37 +77,115 @@ func biome_value_to_height(val: float) -> float:
 	
 	return result
 
+func clump_positions(positions : Array[Vector3], iterations : int) -> Array[Vector3]:
+	for step in iterations:
+		var disp : Array[Vector3]
+		disp.resize(positions.size())
+		disp.fill(Vector3(0.0,0.0,0.0))
+		var i: int = 0
+		for p1 in positions:
+			for p2 in positions:
+				if (p1 == p2):
+					continue
+				var diff: Vector3 = p2 - p1
+				var distance: float = p1.distance_to(p2)
+				var direction: Vector3 = diff.normalized()
+				if (distance > 2.5):
+					disp[i] += direction*8.0/(pow((distance), 1.1))
+				else:
+					disp[i] -= direction * (64.0/pow(distance, 1)) 
+			var move := disp[i]*0.05
+			var move_dist_scale := clampf(move.length(), -5.0, 5.0) # dont want things to move too far if values are extreme
+			positions[i] += move * (move_dist_scale/move.length())
+			i += 1
+	return positions
+		
+
+func create_foliage():
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = preload("res://assets/models/tree.res")
+	var trees_x := (width+4)*tree_density 
+	var trees_y := (height+4)*tree_density
+	var trees_dist := cell_size/tree_density
+	var tree_positions : Array[Vector3] = []
+	for i in range(trees_x*trees_y):
+		var tree_pos := Vector3(
+			(float(i%trees_x) - trees_x/2.0) * trees_dist + randf_range(-trees_dist/2.0, trees_dist/2.0),
+			0.0,
+			(float(i/trees_x) - trees_y/2.0) * trees_dist  + randf_range(-trees_dist/2.0, trees_dist/2.0)
+		)
+		var tree_chance: float = pow((tree_noise.get_noise_2d(tree_pos.x, tree_pos.z) + 1.0) / 2.0, 1.5)
+		if (tree_chance > randf()):
+			tree_positions.append(tree_pos)
+		
+	tree_positions = clump_positions(tree_positions, 35)
+	
+	multimesh.instance_count = tree_positions.size()
+	var i := 0
+	for t in tree_positions:
+		var bv: float = get_biome_value(Vector2(t.x, t.z))
+		if (bv > land_height and bv < mountain_height):
+			var tree_scale := randf_range(0.4, 0.6)
+			var tree_transform = Transform3D(Basis.from_scale(Vector3(tree_scale, tree_scale, tree_scale)), t)
+			multimesh.set_instance_transform(i, tree_transform)
+			i+=1
+	trees.multimesh = multimesh
+	
+func create_bridge_multimesh():
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = BoxMesh.new()
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.74, 0.501, 0.369, 1.0)
+	multimesh.mesh.surface_set_material(0, mat)
+	multimesh.instance_count = bridge_cells.size()
+	var count: int = 0
+	for i in bridge_cells:
+		var collision := CollisionShape3D.new()
+		collision.shape = BoxShape3D.new()
+		var trans: Transform3D = Transform3D(Basis.from_scale(Vector3(cell_size*1.5, 0.2, cell_size*1.5)), Vector3(
+			(i%width) * cell_size - ((width-1.0)*cell_size)/2.0,
+			0.500,
+			(i/width) * cell_size - ((height-1.0)*cell_size)/2.0
+		))
+		var s = StaticBody3D.new()
+		s.transform = trans
+		s.add_child(collision)
+		add_child(s)
+		multimesh.set_instance_transform(count, trans)
+		count += 1
+	bridges.multimesh = multimesh
+
 func update_mesh():
 	var plane := PlaneMesh.new()
 	plane.subdivide_depth = height*cell_resolution
 	plane.subdivide_width = width*cell_resolution
 	plane.size = Vector2(width*cell_size, height*cell_size)
+	water.size = Vector2(width*cell_size, height*cell_size)
 	
 	var plane_arrays := plane.get_mesh_arrays()
 	var vertex_array: PackedVector3Array = plane_arrays[ArrayMesh.ARRAY_VERTEX]
-	var normal_array: PackedVector3Array = plane_arrays[ArrayMesh.ARRAY_NORMAL]
 	for i in vertex_array.size():
 		var vertex := vertex_array[i]
-		var celltype: terrain_types = pos_to_tile_type(vertex)
 		if height_noise and biome_noise:
 			var biome_val = get_biome_value(Vector2(vertex.x, vertex.z))
 			var h = get_height(Vector2(vertex.x, vertex.z))
-			var tile_location = pos_to_tile(vertex*0.9)
-			var tile_index = tile_location.x + tile_location.y * height
-			if (biome_val > mountain_height):
-				cells[tile_index] = terrain_types.mountain
-			elif (biome_val > land_height):
-				cells[tile_index] = terrain_types.land
-			else:
-				cells[tile_index] = terrain_types.water
-			vertex.y += biome_value_to_height(h) + get_height(Vector2(vertex.x, vertex.z))
+			vertex.y += biome_value_to_height(biome_val) + 0.5 # + h
 			
-		normal_array[i] = get_normal(Vector2(vertex.x, vertex.z))
 		vertex_array[i] = vertex
-	
+		
 	var array_mesh := ArrayMesh.new()
 	array_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plane_arrays)
 	terrain.mesh = array_mesh
+	var waterplane := PlaneMesh.new()
+	waterplane.size = Vector2(
+		width * cell_size,
+		height * cell_size
+	)
+	
+	var collision_shape = $body/collision
+	collision_shape.shape = array_mesh.create_trimesh_shape()
 
 func pos_to_tile(pos: Vector3) -> Vector2i:
 	var relative =  pos - global_position 
@@ -95,22 +208,7 @@ func get_biome_value(pos: Vector2):
 	return (1.0+biome_noise.get_noise_2d(pos.x*noise_resolution/8.0, pos.y*noise_resolution/8.0))/2.0
 	
 func get_height(pos: Vector2):
-	return (1.0+biome_noise.get_noise_2d(pos.x*noise_resolution, pos.y*noise_resolution))/2.0
-	
-func get_normal(pos: Vector2) -> Vector3:
-	const epsilon = 0.2
-	var v1 = Vector3(pos.x, get_biome_value(pos + Vector2(-epsilon, -epsilon/2.0)), pos.y)
-	var v2 = Vector3(pos.x, get_biome_value(pos + Vector2(epsilon, -epsilon/2.0)), pos.y)
-	var v3 = Vector3(pos.x, get_biome_value(pos + Vector2(0.0, epsilon/2.0)), pos.y)
-	var result = Vector3(0.0, 1.0, 0.0)
-	var a = v1-v2
-	var b = v1-v3
-	result.x = a.y * b.z - a.z * b.y
-	result.y = a.z * b.x - a.x * b.z
-	result.z = a.x * b.y - a.y * b.x
-	if result.y < 0:
-		result *= -1.0
-	return result
+	return (height_noise.get_noise_2d(pos.x*noise_resolution, pos.y*noise_resolution))*2.0
 
 func pos_to_tile_type(pos: Vector3) -> terrain_types:
 	var relative =  pos - global_position 
@@ -127,17 +225,171 @@ func get_tile_index(x: int, y: int):
 		return -1
 	return cells[x+y*width]
 
+func create_walls():
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = wall_model
+	multimesh.instance_count = (width * 2 + height * 2)*5
+	var current := 0
+	for i in height*5:
+		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).translated(Vector3(
+			-((width/2)*cell_size),
+			((i%5)-2) * (cell_size*2),
+			-((height/2)*cell_size) + cell_size*(i/5 + 1)
+		)))
+		current += 1
+	for i in height*5:
+		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).rotated(
+			Vector3(0, 1, 0),
+			PI
+		).translated(Vector3(
+			((width/2)*cell_size),
+			((i%5)-2) * (cell_size*2),
+			-((height/2)*cell_size) + cell_size*(i/5)
+		)))
+		current += 1
+	for i in width*5:
+		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).rotated(
+			Vector3(0, 1, 0),
+			-PI/2.0
+		).translated(Vector3(
+			-((width/2)*cell_size) + cell_size*(i/5),
+			((i%5)-2) * (cell_size*2),
+			-((height/2)*cell_size),
+		)))
+		current += 1
+	for i in width*5:
+		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).rotated(
+			Vector3(0, 1, 0),
+			PI/2.0
+		).translated(Vector3(
+			-((width/2)*cell_size) + cell_size*(i/5+1),
+			((i%5)-2) * (cell_size*2),
+			((height/2)*cell_size),
+		)))
+		current += 1
+	walls.multimesh = multimesh
+
+
+func regenerate_map():
+	bridge_cells.clear()
+	biome_noise.seed = seed
+	height_noise.seed = seed + 1
+	tree_noise.seed = seed + 2
+	generate_grid()
+	postprocess_grid()
+	if (geometry_enable):
+		update_mesh()
+		create_foliage()
+		create_bridge_multimesh()
+		create_walls()
+	map_regenerated.emit()
+
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	biome_noise.seed = randi()
-	height_noise.seed = randi()
-	generate_grid()
-	update_mesh()
+	if (seed == 0):
+		seed = randi()
+	regenerate_map()
+
 
 func generate_grid():
+	cells.clear()
 	cells.resize(width*height)
+	var t_width : float = float(width)*cell_size
+	var t_height : float = float(height)*cell_size
+	no_mans_land_horizontal = (height >= width)
+	for i in width*height:
+		var x: float = float(i%width)*cell_size + cell_size/2.0 - t_width/2
+		var y: float = float(i/width)*cell_size + cell_size/2.0 - t_height/2
+		var biome_val: float = get_biome_value(Vector2(x, y))
+		if (biome_val < land_height):
+			cells[i] = terrain_types.water
+		elif (biome_val < mountain_height):
+			cells[i] = terrain_types.land
+		else:
+			cells[i] = terrain_types.mountain
+
+
+func postprocess_grid():
+	var land_tiles : Array[int]
+	land_tiles.resize(width*height)
+	var num_land_tiles : int = 0
+	for i in (width*height):
+		if (cells[i] != terrain_types.water): 
+			land_tiles[num_land_tiles] = i
+			num_land_tiles += 1
+	if (num_land_tiles == 0): return
+	land_tiles.resize(num_land_tiles)
+	var landmass: Array[int] = get_landmass(land_tiles[randi_range(0, num_land_tiles-1)])
+	while (true):
+		for i in landmass:
+			if (land_tiles.has(i)): 
+				land_tiles.remove_at(land_tiles.find(i, false))
+				num_land_tiles -= 1
+		if (land_tiles.size() == 0): break
+		var next_landmass : Array[int] = get_landmass(land_tiles[randf_range(0, num_land_tiles-1)])
+		landmass.append_array(create_bridge(landmass, next_landmass))
+		landmass.append_array(next_landmass)
+
+
+func create_bridge(a: Array[int], b: Array[int]) -> Array[int]:
+	print("create bridge")
+	var p1 = a[randi_range(0, a.size()-1)]
+	var p2 = b[randi_range(0, b.size()-1)]
+	var line: Array[Vector2i] = Geometry2D.bresenham_line(Vector2i(p1%width, p1/width), Vector2i(p2%width, p2/width))
+	var new_tiles: Array[int]
+	for v in line:
+		var i : int = v.x + v.y*width
+		if (a.count(i) == 0 and b.count(i) == 0): 
+			new_tiles.append(i)
+			bridge_cells.append(i)
+			cells[i] = terrain_types.land
+	return new_tiles
+
+
+func get_landmass(cell: int) -> Array[int]:
+	print("get landmass")
+	var landmass: Array[int]
+	landmass.append(cell)
+	traverse_land(cell, landmass)
+	return landmass
+
+
+func traverse_land(current: int, traversed: Array[int]):
+	var adjacent = get_adjacent_tiles(current)
+	for i in adjacent:
+		if cells[i] != terrain_types.water and traversed.count(i) == 0: 
+			traversed.append(i)
+			traverse_land(i, traversed)
+
+
+func get_adjacent_tiles(tile: int) -> Array[int]:
+	if (!tile_index_is_valid(tile)): return []
+	var x: int = tile%width
+	var y: int = tile/width
+	var adjacent: Array[int]
+	if (x > 0):
+		adjacent.append((x-1)+(y*width))
+	if (x < width-1):
+		adjacent.append((x+1)+(y*width))
+	if (y > 0):
+		adjacent.append((y-1)*width+x)
+	if (y < height-1):
+		adjacent.append((y+1)*width+x)
+	return adjacent
+	
 	
 
+func tile_location_is_valid(loc: Vector2i) -> bool:
+	if (loc.x < 0 or loc.x >= width): return false	
+	if (loc.y < 0 or loc.y >= height): return false	
+	return true
+
+func tile_index_is_valid(tile: int) -> bool:
+	if (tile < 0 or tile >= cells.size()): return false
+	return true
+	
 
 # Inverse of pos_to_tile
 # Example to convert the map position a tile a creep is on to a world position 
