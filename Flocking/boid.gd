@@ -76,13 +76,14 @@ func _seperation_test(delta:float, strength: float)->bool:
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	unit = get_parent()
-	
+	$Guy_v0_1/Armature/Skeleton3D/PhysicalBoneSimulator3D.physical_bones_start_simulation()
 	
 	
 	
 	
 	for a in $Guy_v0_1.get_children():
-		
+		if a is not MeshInstance3D:
+			continue
 		if a.name.contains("Body"):
 			var b_mat := StandardMaterial3D.new()
 			b_mat.albedo_color = unit.boid_colour
@@ -93,13 +94,13 @@ func _ready() -> void:
 		a0_mat.albedo_color = unit.boid_accessory_0_colour
 		a0_mat.metallic = 1
 		a0_mat.roughness = 0.2
-		a.set_surface_override_material(0,a0_mat) 
+		#a.set_surface_override_material(0,a0_mat) 
 		a1_mat.albedo_color = unit.boid_accessory_1_colour
 		a1_mat.metallic = 0.0
 		a1_mat.roughness = 0.5
-		a.set_surface_override_material(1,a1_mat) 
-		if randi_range(0,3)  == 0 and not a.name.contains("0"):
-			a.visible = false
+		#a.set_surface_override_material(1,a1_mat) 
+	#	if randi_range(0,3)  == 0 and not a.name.contains("0"):
+		#	a.visible = false
 	
 	
 	
@@ -151,8 +152,8 @@ func _bubble_repulsion_test(delta: float, strength: float) -> bool:
 func _height_test(delta: float, strength: float)->bool:
 	#mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
 	
-	if global_position.y <-0.5 or global_position.y > 3:
-		unit.remove_boid(self)
+	#if global_position.y <-0.5 or global_position.y > 3:
+		#unit.remove_boid(self)
 	if !is_zero_approx(global_position.y - 0.5):
 		#mat.albedo_color = Color(0.0, 12.051, 0.0, 1.0)
 		var targetPos:Vector3
@@ -193,6 +194,7 @@ func _height_test(delta: float, strength: float)->bool:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	print(global_position.y)
 	forward_dir = global_transform.basis.z.normalized()
 	copyBoids =get_parent_node_3d().get_children()
 	var parent_position = get_parent_node_3d().position

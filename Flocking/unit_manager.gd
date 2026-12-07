@@ -84,7 +84,7 @@ func _ready() -> void:
 	army_colour_a_0 = Color(randf_range(0.5,0.7),randf_range(0.5,0.7),randf_range(0.5,0.7))
 	army_colour_a_1 = Color(randf_range(0.1,1),randf_range(0.1,1),randf_range(0.1,1))
 	pass # Replace with function body.
-
+	
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
