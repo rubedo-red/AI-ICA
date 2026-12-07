@@ -1,0 +1,90 @@
+[gd_scene format=3 uid="uid://ca0ggu8n7gbqa"]
+
+[ext_resource type="Script" uid="uid://dqwxhtvujvfo4" path="res://pathfinding/grid_manager.gd" id="2_umdoy"]
+[ext_resource type="PackedScene" uid="uid://qwr66yprcsrl" path="res://shared/map.tscn" id="3_4qlkr"]
+[ext_resource type="Script" uid="uid://c5j7w3u7wn8cg" path="res://pathfinding/pathfinding.gd" id="3_umdoy"]
+[ext_resource type="PackedScene" uid="uid://blpxanrcaask2" path="res://addons/camera_player_3d/camera_player_3d.tscn" id="4_4qlkr"]
+[ext_resource type="PackedScene" uid="uid://g6u8vjntas74" path="res://pathfinding/creeps/creep.tscn" id="5_o1cap"]
+[ext_resource type="Script" uid="uid://be12oq4pmui07" path="res://pathfinding/waypoints/waypoint.gd" id="6_17whh"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4qlkr"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_o1cap"]
+sky_material = SubResource("ProceduralSkyMaterial_4qlkr")
+
+[sub_resource type="Environment" id="Environment_17whh"]
+background_mode = 2
+sky = SubResource("Sky_o1cap")
+glow_enabled = true
+
+[node name="PathfindingTest" type="Node3D" unique_id=1876289437]
+
+[node name="SAEN" type="Node" parent="." unique_id=1445224928]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SAEN" unique_id=88683146]
+environment = SubResource("Environment_17whh")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SAEN" unique_id=271638356]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Pathfinding Minions" type="Node" parent="." unique_id=1681949980]
+
+[node name="Creep" parent="Pathfinding Minions" unique_id=1318449270 instance=ExtResource("5_o1cap")]
+active_algorithm = 1
+
+[node name="Creep2" parent="Pathfinding Minions" unique_id=1413171735 instance=ExtResource("5_o1cap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -7.5)
+active_algorithm = 1
+
+[node name="Creep3" parent="Pathfinding Minions" unique_id=1520344369 instance=ExtResource("5_o1cap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 5)
+active_algorithm = 1
+
+[node name="Creep4" parent="Pathfinding Minions" unique_id=528002673 instance=ExtResource("5_o1cap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 15)
+active_algorithm = 1
+
+[node name="PathfindingWaypoint" type="Node3D" parent="Pathfinding Minions" unique_id=804496989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 10)
+script = ExtResource("6_17whh")
+metadata/_custom_type_script = "uid://be12oq4pmui07"
+
+[node name="Pathfinding" type="Node3D" parent="." unique_id=203652611 node_paths=PackedStringArray("map")]
+script = ExtResource("3_umdoy")
+map = NodePath("../Map")
+_debug_print_start_tile = true
+_debug_print_end_tile = true
+metadata/_custom_type_script = "uid://c5j7w3u7wn8cg"
+
+[node name="GridManager" type="Node" parent="." unique_id=1071550163 node_paths=PackedStringArray("grid", "pathfinding", "creep_1", "creep_2", "creep_3", "creep_4", "waypoint")]
+script = ExtResource("2_umdoy")
+grid = NodePath("../Map")
+pathfinding = NodePath("../Pathfinding")
+creep_1 = NodePath("../Pathfinding Minions/Creep")
+creep_2 = NodePath("../Pathfinding Minions/Creep2")
+creep_3 = NodePath("../Pathfinding Minions/Creep3")
+creep_4 = NodePath("../Pathfinding Minions/Creep4")
+waypoint = NodePath("../Pathfinding Minions/PathfindingWaypoint")
+metadata/_custom_type_script = "uid://dqwxhtvujvfo4"
+
+[node name="Map" parent="." unique_id=829619776 instance=ExtResource("3_4qlkr")]
+
+[node name="CameraPlayer3D" parent="." unique_id=1844049760 instance=ExtResource("4_4qlkr")]
+
+[node name="Debug" type="VBoxContainer" parent="." unique_id=906233445]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="StartTests" type="Button" parent="Debug" unique_id=916736135]
+layout_mode = 2
+text = "Start Tests"
+
+[node name="Move All Next" type="Button" parent="Debug" unique_id=835190515]
+layout_mode = 2
+text = "Move All Next"
+
+[connection signal="button_up" from="Debug/StartTests" to="GridManager" method="_on_start_tests_button_up"]
+[connection signal="button_up" from="Debug/Move All Next" to="GridManager" method="_on_move_all_next_button_up"]

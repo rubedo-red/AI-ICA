@@ -1,3 +1,4 @@
+class_name GridManager
 extends Node
 
 ## This class holds a reference to a creep so GrMn can remember its path and index for the creep!
@@ -11,27 +12,44 @@ class CreepPathfindingInfo:
 # TODO: THis could probably just be created on this scripts creation
 @export var pathfinding: Pathfinding
 
+# @experimental: Debug
+@export var creep_1: Node3D
+@export var creep_2: Node3D
+@export var creep_3: Node3D
+@export var creep_4: Node3D
+@export var waypoint: Node3D
+
 var registry: Array[CreepPathfindingInfo]
 
-# Tiles that are reserved by other creeps
+# Tiles that are reserved by other creeps. Int array because we need to know who claimed it.
+# Set to negative when removing old enties made to indicate the space has beem freed
+# NOTE: WE ACTUALLY DGAF IF UNITS ARE ON THE SAME TILE
 var claimed_tiles_x: Array[int]
 var claimed_tiles_y: Array[int]
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+	# @experimental: Debug
+	register(creep_1)
+	register(creep_2)
+	register(creep_3)
+	#register(creep_4) Don't register final creep to test auto-register
+	# Test for adding duplicate creeps
+	register(creep_1)
 
 
 ## Add the given node to a list of nodes that we check potiential collisions for
 func register(node: Node3D) -> CreepPathfindingInfo:
-	var new_creep: CreepPathfindingInfo
+	# Check if node is already in the registry
+	for struct in registry:
+		if struct.creep == node:
+			push_warning(node, " is already registered in ", struct, ". Node will NOT be re-registered.")
+			return struct
+	
+	var new_creep: CreepPathfindingInfo = CreepPathfindingInfo.new()
 	new_creep.creep = node
+	new_creep.prefered_algo = Pathfinding.Algorithm.DEPTH_FIRST_SEARCH # TODO: REMOVE THIS
 	new_creep.path = []
 	new_creep.path_index = 0
 	
@@ -43,8 +61,9 @@ func register(node: Node3D) -> CreepPathfindingInfo:
 
 # Return true/false since this is a request?
 func new_position_requested(node: Node3D, new_position: Vector3) -> bool:
+	# TODO: Duplicated this code in register. Needed?
 	# Find node in registry
-	var current_struct: CreepPathfindingInfo
+	var current_struct: CreepPathfindingInfo = CreepPathfindingInfo.new()
 	var node_valid: bool = false
 	for struct in registry:
 		if struct.creep == node:
@@ -61,3 +80,25 @@ func new_position_requested(node: Node3D, new_position: Vector3) -> bool:
 	current_struct.path_index = 0
 	
 	return true
+
+
+## Move all registered nodes
+func pathfinding_next_positions() -> void:
+	for i: int in range(registry.size() - 1, -1, -1): # Decrementing (exclusive) for loop
+		if registry[i].path_index + 1 < registry[i].path.size() - 1:
+			registry[i].path_index += 1
+			registry[i].creep.set_position(grid.tile_to_world_position(registry[i].path[registry[i].path_index]))
+			print(registry[i], " is now on ", registry[i].path[registry[i].path_index])
+		else:
+			print(registry[i], " is at the end of its path already!")
+
+
+# TODO: REMOVE THIS METHOD
+## @experimental: Debug method
+func _on_start_tests_button_up() -> void:
+	for entry: CreepPathfindingInfo in registry:
+		new_position_requested(entry.creep, waypoint.get_position())
+
+
+func _on_move_all_next_button_up() -> void:
+	pathfinding_next_positions()
