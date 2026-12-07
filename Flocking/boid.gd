@@ -14,10 +14,6 @@ var unit: Node3D
 
 @onready var raycast: RayCast3D = $RayCast3D
 
-
-
-
-
 func setup( boid_id : int = 0, boid_cohesion_strength : float = 1.0,boid_cohesion_size : float = 3.0, boid_seperation_size : float = 0.6 ) -> void:
 	id=boid_id
 	pullStrength = boid_cohesion_strength
@@ -25,9 +21,7 @@ func setup( boid_id : int = 0, boid_cohesion_strength : float = 1.0,boid_cohesio
 	seperationSize = boid_seperation_size
 	var label_node := $CollisionShape3D/MeshInstance3D/bLabel
 	
-	
 	label_node.text = str(id)
-	
 
 # random jitter for debug
 func _random_move(delta:float):
@@ -151,6 +145,9 @@ func _bubble_repulsion_test(delta: float, strength: float) -> bool:
 
 	return true
 
+
+
+# Pulls the boid to its desired height (0.5)
 func _height_test(delta: float, strength: float)->bool:
 	#mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
 	if !is_zero_approx(global_position.y - 0.5):

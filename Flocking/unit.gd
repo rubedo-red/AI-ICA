@@ -3,7 +3,6 @@ extends Node3D
 
 #store boids belonging to the unit within an array
 var boidArray: Array[Node3D]=[]
-#Starting number of boids when unit is spawned in
 
 #Previous terrain on last tick stored in an int
 var previousTerrain: int = -1
@@ -23,10 +22,9 @@ var overlapping_units: Array[Node3D]
 @export var seperationSize:float
 @export var startingBoids:int
 
-
 @export var map: Node3D 
-
 @export var manager: UnitManager
+
 func add_manager() -> void:
 	
 	if manager:
@@ -37,6 +35,21 @@ func add_manager() -> void:
 func remove_unit() -> void:
 	if manager:
 		manager.remove_unit(self)
+
+func remove_boid_front() -> void:
+	if boidArray.is_empty():
+		remove_unit()
+	boidArray.pop_front()
+	if boidArray.is_empty():
+		remove_unit()
+
+func remove_boid_random() -> void:
+	if boidArray.is_empty():
+		remove_unit()
+	boidArray.pop_at(randi()%boidArray.size())
+	if boidArray.is_empty():
+		remove_unit()
+
 
 func get_units() -> Array[Node3D]:
 	return manager.get_units()
@@ -66,6 +79,13 @@ func _spawn_boid(newPosition: Vector3, id: int) -> void:
 	add_child(instance)
 	boidArray.push_back(instance)
 	pass
+
+func _enemy_boid_test(delta:float) -> void:
+	var overlapping_units = manager.get_overlapping_other_units(self)
+	if overlapping_units.is_empty():
+		return 
+	print("Overlapping with: ", overlapping_units.size())
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -98,6 +118,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	
 	if manager:
+		_enemy_boid_test(delta)
 		overlapping_units = manager.get_overlapping_units(self)
 	else:
 		overlapping_units = []

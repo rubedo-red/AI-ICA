@@ -66,6 +66,16 @@ func get_overlapping_units(unit: Node3D) -> Array[Node3D]:
 			overlapping_units.append(other)
 	return overlapping_units
 
+func get_overlapping_other_units(unit: Node3D) -> Array[Node3D]:
+	var overlapping_units: Array[Node3D]
+	for other in other_manager.units:
+		if other == unit:
+			continue
+		var dist = unit.global_position.distance_to(other.global_position)
+		var combined_radius = unit.cohesionSize + other.cohesionSize
+		if dist < combined_radius:
+			overlapping_units.append(other)
+	return overlapping_units
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
