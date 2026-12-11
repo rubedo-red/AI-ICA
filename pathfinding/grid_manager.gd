@@ -1,6 +1,10 @@
 class_name GridManager
 extends Node
 
+## GridManager manages all things that need to use the grid! The grid being
+## the tiles that make up the Map. It's currently being used for finding paths
+## between nodes since it can know where the nodes are in relation to eachother.
+
 ## This class holds a reference to a creep so GrMn can remember its path and index for the creep!
 class CreepPathfindingInfo:
 	var creep: Node3D
@@ -19,11 +23,12 @@ class CreepPathfindingInfo:
 @export var creep_4: Node3D
 @export var waypoint: Node3D
 
+## Holds a reference to each registered node. No duplcicates please.
 var registry: Array[CreepPathfindingInfo]
 
 # Tiles that are reserved by other creeps. Int array because we need to know who claimed it.
 # Set to negative when removing old enties made to indicate the space has beem freed
-# NOTE: WE ACTUALLY DGAF IF UNITS ARE ON THE SAME TILE
+# NOTE: WE ACTUALLY DGAF IF UNITS ARE ON THE SAME TILE <-- Would be a nice to have though
 var claimed_tiles_x: Array[int]
 var claimed_tiles_y: Array[int]
 
@@ -42,12 +47,12 @@ func _ready() -> void:
 ## Add the given node to a list of nodes that we check potiential collisions for
 func register(node: Node3D) -> CreepPathfindingInfo:
 	# Check if node is already in the registry
-	for struct in registry:
-		if struct.creep == node:
-			push_warning(node, " is already registered in ", struct, ". Node will NOT be re-registered.")
-			return struct
+	var new_creep: CreepPathfindingInfo = _duplicate_checker(node)
+	if new_creep != null:
+		push_warning(node, " is already registered in ", new_creep, ". Node will NOT be re-registered.")
+		return new_creep
 	
-	var new_creep: CreepPathfindingInfo = CreepPathfindingInfo.new()
+	new_creep = CreepPathfindingInfo.new()
 	new_creep.creep = node
 	new_creep.prefered_algo = Pathfinding.Algorithm.DEPTH_FIRST_SEARCH # TODO: REMOVE THIS
 	new_creep.path = []
@@ -61,16 +66,9 @@ func register(node: Node3D) -> CreepPathfindingInfo:
 
 # Return true/false since this is a request?
 func new_position_requested(node: Node3D, new_position: Vector3) -> bool:
-	# TODO: Duplicated this code in register. Needed?
 	# Find node in registry
-	var current_struct: CreepPathfindingInfo = CreepPathfindingInfo.new()
-	var node_valid: bool = false
-	for struct in registry:
-		if struct.creep == node:
-			current_struct = struct
-			node_valid = true
-	
-	if not node_valid:
+	var current_struct: CreepPathfindingInfo = _duplicate_checker(node)
+	if current_struct == null:
 		push_warning("Unregistered Node >:( We're going to register it.")
 		current_struct = register(node)
 	
@@ -91,6 +89,16 @@ func pathfinding_next_positions() -> void:
 			print(registry[i], " is now on ", registry[i].path[registry[i].path_index])
 		else:
 			print(registry[i], " is at the end of its path already!")
+
+
+## Checks if the passed in [Node3D] already exists in the [member GridManager.registry].
+## Returns the corresponding [CreepPathfindingInfo] if found. Returns [code]null[/code] otherwise.
+func _duplicate_checker(node: Node3D) -> CreepPathfindingInfo:
+	for struct in registry:
+		if struct.creep == node:
+			return struct
+	
+	return null
 
 
 # TODO: REMOVE THIS METHOD
