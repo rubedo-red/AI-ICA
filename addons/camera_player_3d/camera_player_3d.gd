@@ -25,10 +25,15 @@ extends CharacterBody3D
 @export var gravity: float = -0
 ## The first element is the limit for horizontal movement.
 ## The second element is the limit for vertical (gravity) movement.
-@export var terminal_velocity: Vector2 = Vector2.ONE
+@export var terminal_velocity: Vector2 = Vector2.ONE # BUG: Unused due to the stop axis snapping hack
 @export_category("Debug")
 @export var print_velocity: bool = false
+## If [code]true[/code], allow passing through things that have collision. Camera
+## will be stopped by things that have collision, such as terrain if [code]false[/code].
 @export var collision_disabled: bool = false
+# Your code is beautiful but was causing me issues when I wanted to click on UI :(
+## Disable the unit spawning [RayCast3D].
+@export var raycast_disabled: bool = false
 
 # TODO: I don't like having these global :\
 var move_vector: Vector2 = Vector2.ZERO
@@ -68,20 +73,21 @@ func _input(event: InputEvent) -> void:
 	else:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		
-	if event is InputEventMouseMotion:
-		var screen_pos = get_viewport().get_mouse_position()
-		var world_pos = _screen_to_world(screen_pos)
-		if raycast.is_colliding():
-			print(world_pos)
-		raycast.target_position = raycast.get_parent().to_local(world_pos)*1.1
-		
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
+	if not raycast_disabled:
+		if event is InputEventMouseMotion:
+			var screen_pos = get_viewport().get_mouse_position()
+			var world_pos = _screen_to_world(screen_pos)
 			if raycast.is_colliding():
-				print("Unit Spawned")
-				var hit_pos = raycast.get_collision_point()
-				print(hit_pos)
-				manager.spawn_unit(hit_pos/2)
+				print(world_pos)
+			raycast.target_position = raycast.get_parent().to_local(world_pos)*1.1
+			
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				if raycast.is_colliding():
+					print("Unit Spawned")
+					var hit_pos = raycast.get_collision_point()
+					print(hit_pos)
+					manager.spawn_unit(hit_pos/2)
 	
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
 		if event.pressed:
@@ -105,13 +111,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _ready() -> void:
+	# Set initial states based on whatever the debug variables were set to
 	_disable_collision(collision_disabled)
+	_disable_raycast(raycast_disabled)
 
 
 func _physics_process(_delta: float) -> void:
 	move(move_vector)
-
-
 
 
 func move(vector: Vector2) -> void:
@@ -159,14 +165,28 @@ func look(mouse_delta: Vector2) -> void:
 	rotation.z = 0.0
 
 
-## Enable or disable the camera's collision. Returns CollisionShape3D.is_disabled()
-func _disable_collision(value: bool) -> bool:
-	collision_disabled = value
-	$CollisionShape3D.set_deferred("disabled", value)
+## Enable or disable the camera's [CollisionShape3D]. Returns [method CollisionShape3D.is_disabled].
+func _disable_collision(disable: bool) -> bool:
+	collision_disabled = disable
+	$CollisionShape3D.set_deferred("disabled", disable) # NOTE: Docs say this is the proper way to do this
 	
-	if value:
-		print_debug(self, " disabled its collision")
+	if disable:
+		print_debug(self, " disabled its collision.")
 	else:
-		print_debug(self, " enabled its collision")
+		print_debug(self, " enabled its collision.")
 	
 	return $CollisionShape3D.is_disabled()
+
+
+## Enable or disable the unit spawning [RayCast3D]. Returns [method RayCast3D.is_enabled].
+func _disable_raycast(disable: bool) -> bool:
+	raycast_disabled = disable
+	
+	$Camera3D/RayCast3D.set_enabled(not disable)
+	
+	if not disable:
+		print_debug(self, " enabled RayCast3D.")
+	else:
+		print_debug(self, " disabled RayCast3D.")
+	
+	return $Camera3D/RayCast3D.is_enabled()

@@ -73,6 +73,7 @@ metadata/_custom_type_script = "uid://dqwxhtvujvfo4"
 [node name="Map" parent="." unique_id=829619776 instance=ExtResource("3_4qlkr")]
 
 [node name="CameraPlayer3D" parent="." unique_id=1844049760 instance=ExtResource("4_4qlkr")]
+raycast_disabled = true
 
 [node name="Debug" type="VBoxContainer" parent="." unique_id=906233445]
 offset_right = 40.0
