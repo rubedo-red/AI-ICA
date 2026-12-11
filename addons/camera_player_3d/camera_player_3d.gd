@@ -95,9 +95,11 @@ func _input(event: InputEvent) -> void:
 	if Input.is_action_just_pressed("camera_player_3d_disable_collision"):
 		_disable_collision(not collision_disabled)
 	
-	# TODO: Poorly implemented! - Keybind is Left Shift
-	if Input.get_action_strength("camera_player_3d_sprint"):
+	# TODO: Poorly implemented! - Sprint keybind is Left Shift. Walk Keybind is Left Alt.
+	if Input.get_action_strength("camera_player_3d_sprint") and not Input.get_action_strength("camera_player_3d_walk"):
 		speed_modifier = 64
+	elif not Input.get_action_strength("camera_player_3d_sprint") and Input.get_action_strength("camera_player_3d_walk"):
+		speed_modifier = 1
 	else:
 		speed_modifier = 4
 
