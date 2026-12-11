@@ -162,4 +162,9 @@ func _disable_collision(value: bool) -> bool:
 	collision_disabled = value
 	$CollisionShape3D.set_deferred("disabled", value)
 	
+	if value:
+		print_debug(self, " disabled its collision")
+	else:
+		print_debug(self, " enabled its collision")
+	
 	return $CollisionShape3D.is_disabled()
