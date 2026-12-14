@@ -407,10 +407,37 @@ func tile_index_is_valid(tile: int) -> bool:
 ## Translates a tile's position in the map to a world position.
 ## This method will only return positions that are multiples of cell_size
 ## so there can be substantial loss in precision.
-func tile_to_world_position(tile: Vector2i) -> Vector3:
+## This method also floors everything. If your original position was -2, this method
+## will return -8 (or whatever cell_size is)
+## The debug perameter will output the tile's grid position and its real 
+## position to the output log.
+func tile_to_world_position(tile: Vector2i, debug: bool = false) -> Vector3:
 	# NOTE: This probably wont work if we ever need to get the hight of a tile :/
 	var result: Vector3 = Vector3(tile.x, 0, tile.y) * cell_size # Expand to local map position
 	result *= 2 # ?
 	result -= Vector3(width * cell_size, 0, height * cell_size) # Back into world position
 	
+	result /= 2 # ??
+	
+	if debug:
+		print_debug("Tile ", tile, " was translated to ", result, "!")
+	
 	return result
+
+
+## Translates an array of tile positions into an array of real positions.
+func tiles_to_world_positions(tiles: Array[Vector2i]) -> Array[Vector3]:
+	var tmp_path: Array[Vector3] = []
+	for tile: Vector2i in tiles:
+		tmp_path.push_back(tile_to_world_position(tile))
+	
+	return tmp_path
+
+
+## Translates an array of real positions into an array of tile positions.
+func positions_to_tiles(positions: Array[Vector3]) -> Array[Vector2i]:
+	var tmp_array: Array[Vector2i] = []
+	for pos: Vector3 in positions:
+		tmp_array.push_back(pos_to_tile(pos))
+	
+	return tmp_array
