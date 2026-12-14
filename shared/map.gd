@@ -28,7 +28,10 @@ var biome_noise: FastNoiseLite = FastNoiseLite.new()
 var tree_noise: FastNoiseLite = FastNoiseLite.new()
 var cells : PackedByteArray = [0]
 var bridge_cells: Array[int]
+var enable_bridges: bool = true
+var enable_trees: bool = false
 @export var biome_ease_height := 0.15
+@export var wall_height = 6
 
 const wall_model : ArrayMesh = preload("res://assets/models/wall.res")
 
@@ -137,7 +140,7 @@ func create_bridge_multimesh():
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = BoxMesh.new()
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.74, 0.501, 0.369, 1.0)
+	mat.albedo_color = Color(0.753, 0.594, 0.469, 1.0)
 	multimesh.mesh.surface_set_material(0, mat)
 	multimesh.instance_count = bridge_cells.size()
 	var count: int = 0
@@ -229,42 +232,42 @@ func create_walls():
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = wall_model
-	multimesh.instance_count = (width * 2 + height * 2)*5
+	multimesh.instance_count = (width * 2 + height * 2)*wall_height
 	var current := 0
-	for i in height*5:
+	for i in height*wall_height:
 		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).translated(Vector3(
 			-((width/2)*cell_size),
-			((i%5)-2) * (cell_size*2),
-			-((height/2)*cell_size) + cell_size*(i/5 + 1)
+			((i%wall_height)-2) * (cell_size*2),
+			-((height/2)*cell_size) + cell_size*(i/wall_height + 1)
 		)))
 		current += 1
-	for i in height*5:
+	for i in height*wall_height:
 		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).rotated(
 			Vector3(0, 1, 0),
 			PI
 		).translated(Vector3(
 			((width/2)*cell_size),
-			((i%5)-2) * (cell_size*2),
-			-((height/2)*cell_size) + cell_size*(i/5)
+			((i%wall_height)-2) * (cell_size*2),
+			-((height/2)*cell_size) + cell_size*(i/wall_height)
 		)))
 		current += 1
-	for i in width*5:
+	for i in width*wall_height:
 		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).rotated(
 			Vector3(0, 1, 0),
 			-PI/2.0
 		).translated(Vector3(
-			-((width/2)*cell_size) + cell_size*(i/5),
-			((i%5)-2) * (cell_size*2),
+			-((width/2)*cell_size) + cell_size*(i/wall_height),
+			((i%wall_height)-2) * (cell_size*2),
 			-((height/2)*cell_size),
 		)))
 		current += 1
-	for i in width*5:
+	for i in width*wall_height:
 		multimesh.set_instance_transform(current, Transform3D.IDENTITY.scaled(Vector3(cell_size,cell_size,cell_size)).rotated(
 			Vector3(0, 1, 0),
 			PI/2.0
 		).translated(Vector3(
-			-((width/2)*cell_size) + cell_size*(i/5+1),
-			((i%5)-2) * (cell_size*2),
+			-((width/2)*cell_size) + cell_size*(i/wall_height+1),
+			((i%wall_height)-2) * (cell_size*2),
 			((height/2)*cell_size),
 		)))
 		current += 1
@@ -280,8 +283,8 @@ func regenerate_map():
 	postprocess_grid()
 	if (geometry_enable):
 		update_mesh()
-		create_foliage()
-		create_bridge_multimesh()
+		if enable_trees: create_foliage()
+		if enable_bridges: create_bridge_multimesh()
 		create_walls()
 	map_regenerated.emit()
 
@@ -321,48 +324,123 @@ func postprocess_grid():
 			num_land_tiles += 1
 	if (num_land_tiles == 0): return
 	land_tiles.resize(num_land_tiles)
-	var landmass: Array[int] = get_landmass(land_tiles[randi_range(0, num_land_tiles-1)])
+	var landmasses: Array[Array]
 	while (true):
+		var landmass : Array[int] = get_landmass(land_tiles[randi_range(0, num_land_tiles-1)])
+		landmasses.append(landmass.duplicate())
 		for i in landmass:
 			if (land_tiles.has(i)): 
 				land_tiles.remove_at(land_tiles.find(i, false))
 				num_land_tiles -= 1
 		if (land_tiles.size() == 0): break
-		var next_landmass : Array[int] = get_landmass(land_tiles[randf_range(0, num_land_tiles-1)])
-		landmass.append_array(create_bridge(landmass, next_landmass))
-		landmass.append_array(next_landmass)
+		
+	
+	#prims algorithm
+	var traversed: Array[Array] 
+	traversed.append(landmasses.pop_at(0))
+	while (landmasses.size()>0):
+		var shortest: int = width + height + 2
+		var best_bridge: Array[int]
+		var connected_landmass: int = 0 
+		for l1 in traversed:
+			var landmass_index: int = 0
+			for l2 in landmasses:
+				var bridge: Array[int] = create_bridge(l1, l2)
+				if (bridge.size() < shortest):
+					shortest = bridge.size()
+					best_bridge = bridge
+					connected_landmass = landmass_index
+				landmass_index += 1
+		for t in best_bridge:
+			cells[t] = terrain_types.land
+			bridge_cells.append(t)
+		traversed.append(landmasses.pop_at(connected_landmass))
+		
 
 
 func create_bridge(a: Array[int], b: Array[int]) -> Array[int]:
-	print("create bridge")
 	var p1 = a[randi_range(0, a.size()-1)]
-	var p2 = b[randi_range(0, b.size()-1)]
-	var line: Array[Vector2i] = Geometry2D.bresenham_line(Vector2i(p1%width, p1/width), Vector2i(p2%width, p2/width))
+	
+	# alternating minimization
+	var p2: int = 0
+	var iterations: int = 0
+	while true:
+		if iterations == 8: break
+		var prev: int = p2
+		p2 = find_closest_point(p1, b)
+		if p2 == prev: break
+		prev = p1
+		p1 = find_closest_point(p2, a)
+		if p1 == prev: break
+		iterations += 1
+	
+	var temp: int = p1
+	var new_tiles1: Array[int]
+	new_tiles1.append(p1)
+	var dx: int = p2%width - p1%width
+	var dy: int = p2/width - p1/width
+	while (dx != 0):
+		p1 += sign(dx)
+		if cells[p1] == terrain_types.water: new_tiles1.append(p1)
+		dx = p2%width - p1%width
+	while (dy != 0):
+		p1 += width*sign(dy)
+		if cells[p1] == terrain_types.water: new_tiles1.append(p1)
+		dy = p2/width - p1/width
+	
+	p1 = temp
+	var new_tiles2: Array[int]
+	new_tiles2.append(p1)
+	dx = p2%width - p1%width
+	dy = p2/width - p1/width
+	while (dy != 0):
+		p1 += width*sign(dy)
+		if cells[p1] == terrain_types.water: new_tiles2.append(p1)
+		dy = p2/width - p1/width
+	while (dx != 0):
+		p1 += sign(dx)
+		if cells[p1] == terrain_types.water: new_tiles2.append(p1)
+		dx = p2%width - p1%width
+	
 	var new_tiles: Array[int]
-	for v in line:
-		var i : int = v.x + v.y*width
-		if (a.count(i) == 0 and b.count(i) == 0): 
-			new_tiles.append(i)
-			bridge_cells.append(i)
-			cells[i] = terrain_types.land
+	if new_tiles1.size() > new_tiles2.size(): new_tiles = new_tiles2.duplicate()
+	else: new_tiles = new_tiles1.duplicate()
+	
 	return new_tiles
 
+func find_closest_point(p1: int, points: Array[int]) -> int:
+	var best: int = 0
+	var min_dist: int = width+height+2
+	var x1: int = p1%width
+	var y1: int = p1/width
+	for i in points.size():
+		var p2: int = points[i]
+		var x2: int = p2%width
+		var y2: int = p2/width 
+		var dist: int = abs((x2 - x1) + (y2 - y1))
+		if (dist < min_dist):
+			best = p2
+			min_dist = dist
+	return best
+	
 
 func get_landmass(cell: int) -> Array[int]:
-	print("get landmass")
+	var landmass_grid: PackedByteArray
+	landmass_grid.resize(height*width)
+	traverse_land(cell, landmass_grid, 0)
 	var landmass: Array[int]
-	landmass.append(cell)
-	traverse_land(cell, landmass)
+	for i in height*width:
+		if (landmass_grid[i] == 1): 
+			landmass.append(i)
 	return landmass
 
-
-func traverse_land(current: int, traversed: Array[int]):
+func traverse_land(current: int, traversed: PackedByteArray, depth: int):
+	if (traversed[current] == 1 or cells[current] == terrain_types.water or depth > 1000): return
+	traversed[current] = 1
 	var adjacent = get_adjacent_tiles(current)
 	for i in adjacent:
-		if cells[i] != terrain_types.water and traversed.count(i) == 0: 
-			traversed.append(i)
-			traverse_land(i, traversed)
-
+		if cells[i] != terrain_types.water: 
+			traverse_land(i, traversed, depth+1)
 
 func get_adjacent_tiles(tile: int) -> Array[int]:
 	if (!tile_index_is_valid(tile)): return []
@@ -378,13 +456,13 @@ func get_adjacent_tiles(tile: int) -> Array[int]:
 	if (y < height-1):
 		adjacent.append((y+1)*width+x)
 	return adjacent
-	
-	
+
 
 func tile_location_is_valid(loc: Vector2i) -> bool:
 	if (loc.x < 0 or loc.x >= width): return false	
 	if (loc.y < 0 or loc.y >= height): return false	
 	return true
+
 
 func tile_index_is_valid(tile: int) -> bool:
 	if (tile < 0 or tile >= cells.size()): return false
@@ -413,10 +491,8 @@ func tile_index_is_valid(tile: int) -> bool:
 func tile_to_world_position(tile: Vector2i, debug: bool = false) -> Vector3:
 	# NOTE: This probably wont work if we ever need to get the hight of a tile :/
 	var result: Vector3 = Vector3(tile.x, 0, tile.y) * cell_size # Expand to local map position
-	result *= 2 # ?
-	result -= Vector3(width * cell_size, 0, height * cell_size) # Back into world position
+	result -= Vector3(0.5 * width * cell_size, 0, 0.5 * height * cell_size) # Back into world position
 	
-	result /= 2 # ??
 	
 	if debug:
 		print_debug("Tile ", tile, " was translated to ", result, "!")

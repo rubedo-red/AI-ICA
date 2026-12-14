@@ -111,6 +111,24 @@ min_value = 4.0
 max_value = 48.0
 value = 10.0
 
+[node name="Label10" type="Label" parent="Sliders" unique_id=1740977592]
+layout_mode = 2
+text = "Bridges"
+horizontal_alignment = 2
+
+[node name="bridge_check" type="CheckBox" parent="Sliders" unique_id=845114280]
+layout_mode = 2
+offset_transform_scale = Vector2(1.5, 1.5)
+
+[node name="Label11" type="Label" parent="Sliders" unique_id=953155293]
+layout_mode = 2
+text = "Trees"
+horizontal_alignment = 2
+
+[node name="tree_check" type="CheckBox" parent="Sliders" unique_id=49685341]
+layout_mode = 2
+offset_transform_scale = Vector2(1.5, 1.5)
+
 [node name="Label9" type="Label" parent="Sliders" unique_id=1660166478]
 layout_mode = 2
 text = "Seed"
