@@ -3,6 +3,7 @@ class_name UnitManager
 
 @export var other_manager: UnitManager
 
+@export var grid_manager: GridManager
 
 var units: Array[Node3D]
 var army_colour
@@ -27,6 +28,8 @@ func spawn_unit(newPosition:Vector3) ->void:
 	instance.seperationSize = 0.6
 	add_child(instance)
 	add_unit(instance)
+	grid_manager.register(instance)
+	grid_manager.new_position_requested(instance, grid_manager.waypoint.position)
 
 func add_unit(newUnit:Node3D) -> void:
 	if not units.has(newUnit):
@@ -88,5 +91,8 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	
+	for unit in units:
+		unit.desiredPosition = grid_manager.boid_next_prefered_position(unit)
 	
 	pass

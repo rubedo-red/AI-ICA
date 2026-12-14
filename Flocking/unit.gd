@@ -25,6 +25,8 @@ var overlapping_units: Array[Node3D]
 @export var map: Node3D 
 @export var manager: UnitManager
 
+var desiredPosition: Vector3 = Vector3.ZERO
+
 func add_manager() -> void:
 	
 	if manager:
@@ -121,6 +123,8 @@ func _ready() -> void:
 		_spawn_boid(pos, i)
 	pass 
 
+
+
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	
@@ -131,31 +135,16 @@ func _process(delta: float) -> void:
 		overlapping_units = []
 	
 	var t = map.pos_to_tile(global_position)
-	#if t !=previousTile:
-		#print(" - x: ",t[0],", z: ", t[1])
 	var terrain = map.get_tile_index(t[0],t[1])
-	#if terrain != previousTerrain:
-		#if terrain == 0:
-			#print("		- Land")
-		#elif terrain == 1:
-			#print("		- Water")
-		#elif terrain == 2:
-			#print("		- Mountain")
-		#else:
-			#print("		- Not on tile")
-	previousTerrain = terrain
-	previousTile = t
-	
 	var target_center = _calc_average_pos()
 	
-	var position_offset = target_center - global_position
+	var previous_position = global_position
 	
-	global_position = target_center
-
+	global_position = global_position.lerp(desiredPosition, delta * 0.4)
+	
+	var position_offset = global_position - previous_position
+	
 	for boid in boidArray:
 		boid.global_position -= position_offset
-		var distance = boid.global_position.distance_to(global_position)
-		
-		
-
+	
 	pass

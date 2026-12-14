@@ -69,16 +69,19 @@ transform = Transform3D(1, 0, 0, 0, 97.73961, 0, 0, 0, 1, 0, 0, -107.47242)
 mesh = SubResource("BoxMesh_un08l")
 surface_material_override/0 = SubResource("StandardMaterial3D_hq1ik")
 
-[node name="UnitManager" parent="." unique_id=1289173865 node_paths=PackedStringArray("other_manager") instance=ExtResource("5_8mm7a")]
+[node name="UnitManager" parent="." unique_id=1289173865 node_paths=PackedStringArray("other_manager", "grid_manager") instance=ExtResource("5_8mm7a")]
 other_manager = NodePath("../EnemyUnitManager")
+grid_manager = NodePath("../GridManager")
 
-[node name="EnemyUnitManager" parent="." unique_id=1144866179 node_paths=PackedStringArray("other_manager") instance=ExtResource("5_8mm7a")]
+[node name="EnemyUnitManager" parent="." unique_id=1144866179 node_paths=PackedStringArray("other_manager", "grid_manager") instance=ExtResource("5_8mm7a")]
 other_manager = NodePath("../UnitManager")
+grid_manager = NodePath("../GridManager")
 
 [node name="Node" type="Node" parent="." unique_id=1080619648]
 
-[node name="Pathfinding" type="Node3D" parent="." unique_id=598363182]
+[node name="Pathfinding" type="Node3D" parent="." unique_id=598363182 node_paths=PackedStringArray("map")]
 script = ExtResource("5_nfk4m")
+map = NodePath("../Map")
 metadata/_custom_type_script = "uid://c5j7w3u7wn8cg"
 
 [node name="GridManager" type="Node" parent="." unique_id=1258670059 node_paths=PackedStringArray("grid", "pathfinding", "waypoint")]

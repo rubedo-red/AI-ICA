@@ -151,8 +151,8 @@ func _bubble_repulsion_test(delta: float, strength: float) -> bool:
 func _height_test(delta: float, strength: float)->bool:
 	#mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
 	
-	if global_position.y <-0.5 or global_position.y > 3:
-		unit.remove_boid(self)
+	#if global_position.y <-0.5 or global_position.y > 3:
+		#unit.remove_boid(self)
 	if !is_zero_approx(global_position.y - 0.5):
 		#mat.albedo_color = Color(0.0, 12.051, 0.0, 1.0)
 		var targetPos:Vector3
@@ -195,7 +195,7 @@ func _height_test(delta: float, strength: float)->bool:
 func _process(delta: float) -> void:
 	forward_dir = global_transform.basis.z.normalized()
 	copyBoids =get_parent_node_3d().get_children()
-	var parent_position = get_parent_node_3d().position
+	var parent_position = get_parent_node_3d().global_position
 	distance = global_position.distance_to(parent_position)
 	mat.albedo_color = Color(1,1,1)
 	
