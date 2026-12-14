@@ -91,6 +91,20 @@ func pathfinding_next_positions() -> void:
 			print(registry[i], " is at the end of its path already!")
 
 
+# @experimental Give the boid Unit its next prefered position
+func boid_next_prefered_position(unit: Node3D) -> Vector3:
+	var current_struct: CreepPathfindingInfo = _duplicate_checker(unit)
+	if current_struct == null:
+		current_struct = register(unit)
+		push_warning("Unit was not registered but it's registered now")
+	
+	current_struct.path_index += 1
+	if current_struct.path_index < current_struct.path.size():
+		return Vector3(grid.tile_to_world_position(current_struct.path[current_struct.path_index]).x, current_struct.creep.get_position().y, grid.tile_to_world_position(current_struct.path[current_struct.path_index]).y)
+	else:
+		return Vector3(grid.tile_to_world_position(current_struct.path.back()).x, current_struct.creep.get_position().y, grid.tile_to_world_position(current_struct.path.back()).z)
+
+
 ## Checks if the passed in [Node3D] already exists in the [member GridManager.registry].
 ## Returns the corresponding [CreepPathfindingInfo] if found. Returns [code]null[/code] otherwise.
 func _duplicate_checker(node: Node3D) -> CreepPathfindingInfo:
