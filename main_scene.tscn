@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://qwr66yprcsrl" path="res://shared/map.tscn" id="3_gyfs4"]
 [ext_resource type="PackedScene" uid="uid://snwuuappgr5n" path="res://Flocking/unit_manager.tscn" id="5_8mm7a"]
 [ext_resource type="PackedScene" uid="uid://bo44a0saf13ub" path="res://ui/worldgen/map_preview.tscn" id="5_hq1ik"]
+[ext_resource type="Script" uid="uid://c5j7w3u7wn8cg" path="res://pathfinding/pathfinding.gd" id="5_nfk4m"]
+[ext_resource type="Script" uid="uid://dqwxhtvujvfo4" path="res://pathfinding/grid_manager.gd" id="6_66tet"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0f027"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -20,6 +22,9 @@ glow_enabled = true
 [sub_resource type="BoxShape3D" id="BoxShape3D_un08l"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_un08l"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hq1ik"]
+albedo_color = Color(0.92156863, 0.8666667, 0, 1)
 
 [node name="MainScene" type="Node3D" unique_id=452344012]
 
@@ -53,14 +58,16 @@ enemy_manager = NodePath("../EnemyUnitManager")
 map = NodePath("../Map")
 speed_modifier = 10.0
 
-[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=2071049072]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 10, 10)
+[node name="LoadBearer" type="StaticBody3D" parent="." unique_id=2071049072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.7347832, 20.682379)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=39995652]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LoadBearer" unique_id=39995652]
 shape = SubResource("BoxShape3D_un08l")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D/CollisionShape3D" unique_id=825021709]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LoadBearer/CollisionShape3D" unique_id=825021709]
+transform = Transform3D(1, 0, 0, 0, 97.73961, 0, 0, 0, 1, 0, 0, -107.47242)
 mesh = SubResource("BoxMesh_un08l")
+surface_material_override/0 = SubResource("StandardMaterial3D_hq1ik")
 
 [node name="UnitManager" parent="." unique_id=1289173865 node_paths=PackedStringArray("other_manager") instance=ExtResource("5_8mm7a")]
 other_manager = NodePath("../EnemyUnitManager")
@@ -69,3 +76,30 @@ other_manager = NodePath("../EnemyUnitManager")
 other_manager = NodePath("../UnitManager")
 
 [node name="Node" type="Node" parent="." unique_id=1080619648]
+
+[node name="Pathfinding" type="Node3D" parent="." unique_id=598363182]
+script = ExtResource("5_nfk4m")
+metadata/_custom_type_script = "uid://c5j7w3u7wn8cg"
+
+[node name="GridManager" type="Node" parent="." unique_id=1258670059 node_paths=PackedStringArray("grid", "pathfinding", "waypoint")]
+script = ExtResource("6_66tet")
+grid = NodePath("../Map")
+pathfinding = NodePath("../Pathfinding")
+waypoint = NodePath("../LoadBearer")
+metadata/_custom_type_script = "uid://dqwxhtvujvfo4"
+
+[node name="Debug" type="VBoxContainer" parent="." unique_id=1074104370]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -115.0
+offset_bottom = 66.0
+grow_horizontal = 0
+
+[node name="StartTests" type="Button" parent="Debug" unique_id=533147721]
+layout_mode = 2
+text = "Start Tests"
+
+[node name="Move All Next" type="Button" parent="Debug" unique_id=1119323326]
+layout_mode = 2
+text = "Move All Next"

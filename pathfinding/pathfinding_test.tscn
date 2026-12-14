@@ -59,14 +59,10 @@ _debug_print_start_tile = true
 _debug_print_end_tile = true
 metadata/_custom_type_script = "uid://c5j7w3u7wn8cg"
 
-[node name="GridManager" type="Node" parent="." unique_id=1071550163 node_paths=PackedStringArray("grid", "pathfinding", "creep_1", "creep_2", "creep_3", "creep_4", "waypoint")]
+[node name="GridManager" type="Node" parent="." unique_id=1071550163 node_paths=PackedStringArray("grid", "pathfinding", "waypoint")]
 script = ExtResource("2_umdoy")
 grid = NodePath("../Map")
 pathfinding = NodePath("../Pathfinding")
-creep_1 = NodePath("../Pathfinding Minions/Creep")
-creep_2 = NodePath("../Pathfinding Minions/Creep2")
-creep_3 = NodePath("../Pathfinding Minions/Creep3")
-creep_4 = NodePath("../Pathfinding Minions/Creep4")
 waypoint = NodePath("../Pathfinding Minions/PathfindingWaypoint")
 metadata/_custom_type_script = "uid://dqwxhtvujvfo4"
 

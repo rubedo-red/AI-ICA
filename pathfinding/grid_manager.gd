@@ -17,10 +17,7 @@ class CreepPathfindingInfo:
 @export var pathfinding: Pathfinding
 
 # @experimental: Debug
-@export var creep_1: Node3D
-@export var creep_2: Node3D
-@export var creep_3: Node3D
-@export var creep_4: Node3D
+
 @export var waypoint: Node3D
 
 ## Holds a reference to each registered node. No duplcicates please.
@@ -36,12 +33,9 @@ var claimed_tiles_y: Array[int]
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	# @experimental: Debug
-	register(creep_1)
-	register(creep_2)
-	register(creep_3)
-	#register(creep_4) Don't register final creep to test auto-register
-	# Test for adding duplicate creeps
-	register(creep_1)
+	pass
+
+
 
 
 ## Add the given node to a list of nodes that we check potiential collisions for
