@@ -91,8 +91,12 @@ func pathfinding_next_positions() -> void:
 			print(registry[i], " is at the end of its path already!")
 
 
+# TODO: Work out boid and destination offset so any values we return don't snap
+# instantly to the grid
 ## @experimental: Give the boid Unit its next prefered position
 func boid_next_prefered_position(unit: Node3D) -> Vector3:
+	# TODO: This isn't needed if we have register check for duplucates anyway
+	# (and it will return the existing one if its found)
 	var current_struct: CreepPathfindingInfo = _duplicate_checker(unit)
 	if current_struct == null:
 		current_struct = register(unit)
@@ -100,7 +104,7 @@ func boid_next_prefered_position(unit: Node3D) -> Vector3:
 	
 	current_struct.path_index += 1
 	if current_struct.path_index < current_struct.path.size():
-		return Vector3(grid.tile_to_world_position(current_struct.path[current_struct.path_index]).x, current_struct.creep.get_position().y, grid.tile_to_world_position(current_struct.path[current_struct.path_index]).y)
+		return Vector3(grid.tile_to_world_position(current_struct.path[current_struct.path_index]).x, current_struct.creep.get_position().y, grid.tile_to_world_position(current_struct.path[current_struct.path_index]).z)
 	else:
 		return Vector3(grid.tile_to_world_position(current_struct.path.back()).x, current_struct.creep.get_position().y, grid.tile_to_world_position(current_struct.path.back()).z)
 

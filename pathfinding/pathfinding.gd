@@ -173,30 +173,32 @@ func _dfs_search_next(
 
 
 func dijkstra(start_position: Vector3, end_position: Vector3) -> Array[Vector2i]:
-	var searched_tiles: Array[bool]
-	for cell: int in map.cells:
-		searched_tiles.append(false)
+	var starting_tile: Vector2i = map.pos_to_tile(start_position)
+	var ending_tile: Vector2i = map.pos_to_tile(end_position)
 	
-	var costs: Array[Vector2i]
-
-	var current_tile: Vector2i = map.pos_to_tile(start_position)
-	var end_tile: Vector2i = map.pos_to_tile(end_position)
-	var path: Array[Vector2i] = []
+	var path: Array[Vector2i]
 	
-	if not (current_tile.x + 1 >= map.width or searched_tiles[current_tile.y * map.width + current_tile.x + 1] == true):
-		costs.push_back(current_tile + Vector2i(1, 0) - end_tile)
-	if not (current_tile.y - 1 < 0 or searched_tiles[(current_tile.y - 1) * map.width + current_tile.x] == true):
-		costs.push_back(end_tile - current_tile - Vector2i(0, 1))
-	if not (current_tile.y + 1 >= map.height or searched_tiles[(current_tile.y + 1) * map.width + current_tile.x] == true):
-		costs.push_back(end_tile - current_tile + Vector2i(0, 1))
-	if not (current_tile.x - 1 < 0 or searched_tiles[current_tile.y * map.width + current_tile.x - 1] == true):
-		costs.push_back(end_tile - current_tile - Vector2i(1, 0))
+	# We know the size of the map
+	# We know the start position
+	# We know the end position
+	# The grid needs to look something like this
+	# 3 2 2 2 3
+	# 2 2 1 2 2
+	# 2 1 E 1 2
+	# 2 2 1 2 2
+	# 3 S 2 2 3
 	
-	costs.sort()
-	for cost in costs:
-		cost -= (current_tile - end_tile)
-	
-	print_debug(costs)
+	var weighted_graph: Array[int]
+	for i: int in range(map.cells.size() / map.height):
+		for j: int in range(map.cells.size() / map.width):
+			if i <= ending_tile.y && j <= ending_tile.x:
+				weighted_graph.push_back((ending_tile.y - i) + (ending_tile.x - j))
+			elif i > ending_tile.y && j <= ending_tile.x:
+				weighted_graph.push_back((ending_tile.y + i) + (ending_tile.x - j))
+			elif i <= ending_tile.y && j > ending_tile.x:
+				weighted_graph.push_back((ending_tile.y - i) + (ending_tile.x + j))
+			else:
+				weighted_graph.push_back((ending_tile.y + i) + (ending_tile.x + j))
 	
 	return path
 #endregion

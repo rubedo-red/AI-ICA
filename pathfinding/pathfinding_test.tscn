@@ -67,7 +67,7 @@ creep_1 = NodePath("../Pathfinding Minions/Creep")
 creep_2 = NodePath("../Pathfinding Minions/Creep2")
 creep_3 = NodePath("../Pathfinding Minions/Creep3")
 creep_4 = NodePath("../Pathfinding Minions/Creep4")
-waypoint = NodePath("../Pathfinding Minions/PathfindingWaypoint")
+waypoint = NodePath("../Pathfinding Minions/Creep2")
 metadata/_custom_type_script = "uid://dqwxhtvujvfo4"
 
 [node name="Map" parent="." unique_id=829619776 instance=ExtResource("3_4qlkr")]
