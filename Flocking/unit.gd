@@ -61,7 +61,7 @@ func remove_boid(boid: Node3D) -> void:
 func get_units() -> Array[Node3D]:
 	return manager.get_units()
 
-func _init(_boids: int =50):
+func _init(_boids: int = 50):
 	startingBoids=_boids
 
 func _calc_average_pos() -> Vector3:
@@ -118,7 +118,7 @@ func _ready() -> void:
 		angle=i*angle_step
 		x=cohesionSize*cos(angle)
 		z=cohesionSize*sin(angle)
-		var pos: Vector3 = Vector3(position.x+x, position.y, position.z+z)
+		var pos: Vector3 = Vector3(global_position.x+x, global_position.y, global_position.z+z)
 		
 		_spawn_boid(pos, i)
 	pass 
@@ -140,8 +140,8 @@ func _process(delta: float) -> void:
 	
 	var previous_position = global_position
 	
-	#global_position = global_position.lerp(desiredPosition, delta * 1.2)
-	#global_position = global_position.lerp(target_center, delta * 0.5)
+	global_position = global_position.lerp(desiredPosition, delta * 1.2)
+	global_position = global_position.lerp(target_center, delta * 0.5)
 	var position_offset = global_position - previous_position
 	
 	for boid in boidArray:

@@ -77,10 +77,6 @@ func _seperation_test(delta:float, strength: float)->bool:
 func _ready() -> void:
 	unit = get_parent()
 	
-	print(name, " - Spawn Pos: ",global_position)
-	
-	
-	
 	for a in $Guy_v0_1.get_children():
 		
 		if a.name.contains("Body"):
