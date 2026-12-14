@@ -87,5 +87,9 @@ text = "Start Tests"
 layout_mode = 2
 text = "Move All Next"
 
+[node name="Button" type="Button" parent="Debug" unique_id=1855478364]
+layout_mode = 2
+
 [connection signal="button_up" from="Debug/StartTests" to="GridManager" method="_on_start_tests_button_up"]
 [connection signal="button_up" from="Debug/Move All Next" to="GridManager" method="_on_move_all_next_button_up"]
+[connection signal="button_up" from="Debug/Button" to="GridManager" method="_on_button_button_up"]

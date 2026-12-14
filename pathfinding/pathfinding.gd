@@ -173,32 +173,32 @@ func _dfs_search_next(
 
 
 func dijkstra(start_position: Vector3, end_position: Vector3) -> Array[Vector2i]:
-	var starting_tile: Vector2i = map.pos_to_tile(start_position)
+	var searched_tiles: Array[bool]
+	for cell: int in map.cells:
+		searched_tiles.append(false)
+	
+	var costs: Array[Vector2i]
+
+	var current_tile: Vector2i = map.pos_to_tile(start_position)
 	var end_tile: Vector2i = map.pos_to_tile(end_position)
+	var path: Array[Vector2i] = []
 	
-	if _debug_print_start_tile:
-		print_debug(starting_tile)
-	if _debug_print_end_tile:
-		print_debug(end_tile)
+	if not (current_tile.x + 1 >= map.width or searched_tiles[current_tile.y * map.width + current_tile.x + 1] == true):
+		costs.push_back(current_tile + Vector2i(1, 0) - end_tile)
+	if not (current_tile.y - 1 < 0 or searched_tiles[(current_tile.y - 1) * map.width + current_tile.x] == true):
+		costs.push_back(end_tile - current_tile - Vector2i(0, 1))
+	if not (current_tile.y + 1 >= map.height or searched_tiles[(current_tile.y + 1) * map.width + current_tile.x] == true):
+		costs.push_back(end_tile - current_tile + Vector2i(0, 1))
+	if not (current_tile.x - 1 < 0 or searched_tiles[current_tile.y * map.width + current_tile.x - 1] == true):
+		costs.push_back(end_tile - current_tile - Vector2i(1, 0))
 	
-	return []
-
-
-func _dijkstra_search_next(current_tile: Vector2i, end_tile: Vector2i, searched_tiles: Array[bool], passed_cost: int) -> bool:
-	var current_cost: int = passed_cost
+	costs.sort()
+	for cost in costs:
+		cost -= (current_tile - end_tile)
 	
-	if _debug_print_current_tile:
-		print_debug("Searching tile ", current_tile)
+	print_debug(costs)
 	
-	if current_tile == end_tile:
-		return true
-	
-	searched_tiles[current_tile.y * map.width + current_tile.x] = true
-	
-	#var potential_costs: Array[int] = [1, 2]
-	
-	push_warning("Got stuck!")
-	return false
+	return path
 #endregion
 
 

@@ -91,7 +91,7 @@ func pathfinding_next_positions() -> void:
 			print(registry[i], " is at the end of its path already!")
 
 
-# @experimental Give the boid Unit its next prefered position
+## @experimental: Give the boid Unit its next prefered position
 func boid_next_prefered_position(unit: Node3D) -> Vector3:
 	var current_struct: CreepPathfindingInfo = _duplicate_checker(unit)
 	if current_struct == null:
@@ -124,3 +124,7 @@ func _on_start_tests_button_up() -> void:
 
 func _on_move_all_next_button_up() -> void:
 	pathfinding_next_positions()
+
+
+func _on_button_button_up() -> void:
+	pathfinding.dijkstra(creep_1.position, waypoint.position)
