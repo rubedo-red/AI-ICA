@@ -16,6 +16,8 @@ var overlapping_units: Array[Node3D]
 @export var boid_accessory_0_colour = Color(1, 0, 1)
 @export var boid_accessory_1_colour = Color(1, 0, 1)
 
+@export var move_speed: float = 3.0
+
 #Boid variables distributed by the unit
 @export var pullStrength:float
 @export var cohesionSize:float
@@ -118,7 +120,7 @@ func _ready() -> void:
 		angle=i*angle_step
 		x=cohesionSize*cos(angle)
 		z=cohesionSize*sin(angle)
-		var pos: Vector3 = Vector3(global_position.x+x, global_position.y, global_position.z+z)
+		var pos: Vector3 = Vector3(x, 0.0, z)
 		
 		_spawn_boid(pos, i)
 	pass 
@@ -140,8 +142,7 @@ func _process(delta: float) -> void:
 	
 	var previous_position = global_position
 	
-	global_position = global_position.lerp(desiredPosition, delta * 1.2)
-	global_position = global_position.lerp(target_center, delta * 0.5)
+	global_position = global_position.move_toward(desiredPosition, move_speed * delta)
 	var position_offset = global_position - previous_position
 	
 	for boid in boidArray:

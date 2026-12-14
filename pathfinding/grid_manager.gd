@@ -87,20 +87,22 @@ func pathfinding_next_positions() -> void:
 
 # @experimental Give the boid Unit its next prefered position
 func boid_next_prefered_position(unit: Node3D) -> Vector3:
-	var current_struct: CreepPathfindingInfo = _duplicate_checker(unit)
-	if current_struct == null:
-		current_struct = register(unit)
-		push_warning("Unit was not registered but it's registered now")
-	
-	
-	current_struct.path_index += 1
-	if current_struct.path_index < current_struct.path.size():
-		return Vector3(grid.tile_to_world_position(current_struct.path[current_struct.path_index]).x,0.5, grid.tile_to_world_position(current_struct.path[current_struct.path_index]).z)
-	else:
-		#print_debug(waypoint.position)
-		#print_debug(Vector3(grid.tile_to_world_position(current_struct.path.back()).x, 0.5, grid.tile_to_world_position(current_struct.path.back()).z))
-		return Vector3(grid.tile_to_world_position(current_struct.path.back()).x, 0.5, grid.tile_to_world_position(current_struct.path.back()).z)
+	var info = _duplicate_checker(unit)
+	if info == null or info.path.is_empty():
+		return unit.global_position
 
+	info.path_index = clampi(info.path_index, 0, info.path.size() - 1)
+
+	var target = grid.tile_to_world_position(info.path[info.path_index])
+	target.y = 0.5
+
+	if unit.global_position.distance_to(target) < 0.2:
+		if info.path_index < info.path.size() - 1:
+			info.path_index += 1
+			target = grid.tile_to_world_position(info.path[info.path_index])
+			target.y = 0.5
+
+	return target
 
 ## Checks if the passed in [Node3D] already exists in the [member GridManager.registry].
 ## Returns the corresponding [CreepPathfindingInfo] if found. Returns [code]null[/code] otherwise.

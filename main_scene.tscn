@@ -65,7 +65,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.58609, 0.7347832, -40.027
 shape = SubResource("BoxShape3D_un08l")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="LoadBearer/CollisionShape3D" unique_id=825021709]
-transform = Transform3D(1, 0, 0, 0, 97.73961, 0, 0, 0, 1, 49.16823, 0, 0.22737885)
+transform = Transform3D(1, 0, 0, 0, 97.73961, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("BoxMesh_un08l")
 surface_material_override/0 = SubResource("StandardMaterial3D_hq1ik")
 
