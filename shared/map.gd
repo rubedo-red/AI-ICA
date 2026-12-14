@@ -28,6 +28,7 @@ var biome_noise: FastNoiseLite = FastNoiseLite.new()
 var tree_noise: FastNoiseLite = FastNoiseLite.new()
 var cells : PackedByteArray = [0]
 var bridge_cells: Array[int]
+var bridge_end_cells: Array[int]
 var enable_bridges: bool = true
 var enable_trees: bool = false
 @export var biome_ease_height := 0.15
@@ -103,7 +104,6 @@ func clump_positions(positions : Array[Vector3], iterations : int) -> Array[Vect
 			i += 1
 	return positions
 		
-
 func create_foliage():
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -142,12 +142,26 @@ func create_bridge_multimesh():
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.albedo_color = Color(0.753, 0.594, 0.469, 1.0)
 	multimesh.mesh.surface_set_material(0, mat)
+	
 	multimesh.instance_count = bridge_cells.size()
+	
 	var count: int = 0
 	for i in bridge_cells:
+		var trans: Transform3D = Transform3D(Basis.from_scale(Vector3(cell_size, 0.2, cell_size)), Vector3(
+			(i%width) * cell_size - ((width-1.0)*cell_size)/2.0,
+			0.500,
+			(i/width) * cell_size - ((height-1.0)*cell_size)/2.0
+		))
+		multimesh.set_instance_transform(count, trans)
+		count += 1
+	bridges.multimesh = multimesh
+	
+	var collision_bridge_cells: Array[int] = bridge_cells.duplicate()
+	collision_bridge_cells.append_array(bridge_end_cells)
+	for i in collision_bridge_cells:
 		var collision := CollisionShape3D.new()
 		collision.shape = BoxShape3D.new()
-		var trans: Transform3D = Transform3D(Basis.from_scale(Vector3(cell_size*1.5, 0.2, cell_size*1.5)), Vector3(
+		var trans: Transform3D = Transform3D(Basis.from_scale(Vector3(cell_size*1.25, 0.2, cell_size*1.25)), Vector3(
 			(i%width) * cell_size - ((width-1.0)*cell_size)/2.0,
 			0.500,
 			(i/width) * cell_size - ((height-1.0)*cell_size)/2.0
@@ -156,9 +170,7 @@ func create_bridge_multimesh():
 		s.transform = trans
 		s.add_child(collision)
 		add_child(s)
-		multimesh.set_instance_transform(count, trans)
-		count += 1
-	bridges.multimesh = multimesh
+		
 
 func update_mesh():
 	var plane := PlaneMesh.new()
@@ -186,7 +198,6 @@ func update_mesh():
 		width * cell_size,
 		height * cell_size
 	)
-	
 	var collision_shape = $body/collision
 	collision_shape.shape = array_mesh.create_trimesh_shape()
 
@@ -273,14 +284,14 @@ func create_walls():
 		current += 1
 	walls.multimesh = multimesh
 
-
 func regenerate_map():
+	bridge_end_cells.clear()
 	bridge_cells.clear()
 	biome_noise.seed = seed
 	height_noise.seed = seed + 1
 	tree_noise.seed = seed + 2
 	generate_grid()
-	postprocess_grid()
+	if (enable_bridges): postprocess_grid()
 	if (geometry_enable):
 		update_mesh()
 		if enable_trees: create_foliage()
@@ -288,13 +299,10 @@ func regenerate_map():
 		create_walls()
 	map_regenerated.emit()
 
-
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if (seed == 0):
 		seed = randi()
 	regenerate_map()
-
 
 func generate_grid():
 	cells.clear()
@@ -312,7 +320,6 @@ func generate_grid():
 			cells[i] = terrain_types.land
 		else:
 			cells[i] = terrain_types.mountain
-
 
 func postprocess_grid():
 	var land_tiles : Array[int]
@@ -334,7 +341,6 @@ func postprocess_grid():
 				num_land_tiles -= 1
 		if (land_tiles.size() == 0): break
 		
-	
 	#prims algorithm
 	var traversed: Array[Array] 
 	traversed.append(landmasses.pop_at(0))
@@ -352,12 +358,13 @@ func postprocess_grid():
 					connected_landmass = landmass_index
 				landmass_index += 1
 		for t in best_bridge:
-			cells[t] = terrain_types.land
-			bridge_cells.append(t)
+			if (cells[t] == terrain_types.water):
+				cells[t] = terrain_types.land
+				bridge_cells.append(t)
+			else:
+				bridge_end_cells.append(t)
 		traversed.append(landmasses.pop_at(connected_landmass))
 		
-
-
 func create_bridge(a: Array[int], b: Array[int]) -> Array[int]:
 	var p1 = a[randi_range(0, a.size()-1)]
 	
@@ -377,20 +384,22 @@ func create_bridge(a: Array[int], b: Array[int]) -> Array[int]:
 	var temp: int = p1
 	var new_tiles1: Array[int]
 	new_tiles1.append(p1)
+	new_tiles1.append(p2)
 	var dx: int = p2%width - p1%width
 	var dy: int = p2/width - p1/width
 	while (dx != 0):
 		p1 += sign(dx)
-		if cells[p1] == terrain_types.water: new_tiles1.append(p1)
+		new_tiles1.append(p1)
 		dx = p2%width - p1%width
 	while (dy != 0):
 		p1 += width*sign(dy)
-		if cells[p1] == terrain_types.water: new_tiles1.append(p1)
+		new_tiles1.append(p1)
 		dy = p2/width - p1/width
 	
 	p1 = temp
 	var new_tiles2: Array[int]
 	new_tiles2.append(p1)
+	new_tiles2.append(p2)
 	dx = p2%width - p1%width
 	dy = p2/width - p1/width
 	while (dy != 0):
@@ -423,7 +432,6 @@ func find_closest_point(p1: int, points: Array[int]) -> int:
 			min_dist = dist
 	return best
 	
-
 func get_landmass(cell: int) -> Array[int]:
 	var landmass_grid: PackedByteArray
 	landmass_grid.resize(height*width)
@@ -457,7 +465,6 @@ func get_adjacent_tiles(tile: int) -> Array[int]:
 		adjacent.append((y+1)*width+x)
 	return adjacent
 
-
 func tile_location_is_valid(loc: Vector2i) -> bool:
 	if (loc.x < 0 or loc.x >= width): return false	
 	if (loc.y < 0 or loc.y >= height): return false	
@@ -468,7 +475,6 @@ func tile_index_is_valid(tile: int) -> bool:
 	if (tile < 0 or tile >= cells.size()): return false
 	return true
 	
-
 # Inverse of pos_to_tile
 # Example to convert the map position a tile a creep is on to a world position 
 # ActualPos = 0, 0
@@ -493,12 +499,10 @@ func tile_to_world_position(tile: Vector2i, debug: bool = false) -> Vector3:
 	var result: Vector3 = Vector3(tile.x, 0, tile.y) * cell_size # Expand to local map position
 	result -= Vector3(0.5 * width * cell_size, 0, 0.5 * height * cell_size) # Back into world position
 	
-	
 	if debug:
 		print_debug("Tile ", tile, " was translated to ", result, "!")
 	
 	return result
-
 
 ## Translates an array of tile positions into an array of real positions.
 func tiles_to_world_positions(tiles: Array[Vector2i]) -> Array[Vector3]:
@@ -507,7 +511,6 @@ func tiles_to_world_positions(tiles: Array[Vector2i]) -> Array[Vector3]:
 		tmp_path.push_back(tile_to_world_position(tile))
 	
 	return tmp_path
-
 
 ## Translates an array of real positions into an array of tile positions.
 func positions_to_tiles(positions: Array[Vector3]) -> Array[Vector2i]:
