@@ -18,7 +18,7 @@ func spawn_unit(newPosition:Vector3) ->void:
 		push_error("Failed to load boid: res://Flocking/unit.tscn")
 		return
 	var instance: Unit = scene.instantiate()
-	instance.position = newPosition
+	instance.position = newPosition*2
 	instance.position.y+=10
 	instance.name = "Unit"+str(units.size()+1)
 	instance.manager = self

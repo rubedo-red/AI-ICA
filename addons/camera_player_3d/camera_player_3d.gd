@@ -89,7 +89,9 @@ func _input(event: InputEvent) -> void:
 					print("Invalid Location - Wrong Elevation")
 				else:
 					if map.get_tile_faction_at_position(hit_pos) == 0:
+						print("Input - Click Pos: ", hit_pos/2)
 						manager.spawn_unit(hit_pos/2)
+						
 					elif map.get_tile_faction_at_position(hit_pos) == 1:
 						print ("Invalid Location - Enemy Territory")
 					elif map.get_tile_faction_at_position(hit_pos) == 2:

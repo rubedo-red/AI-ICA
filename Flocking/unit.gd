@@ -100,7 +100,7 @@ func _enemy_boid_test(delta:float) -> void:
 func _ready() -> void:
 	#manager = $"../UnitManager"
 	#map = $"../Map"
-	print(global_position)
+	print("Spawn Pos: ",global_position)
 	
 	add_manager()
 	var b_mat := StandardMaterial3D.new()
@@ -127,7 +127,7 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	
+	print("Update Pos: ",global_position)
 	if manager:
 		_enemy_boid_test(delta)
 		overlapping_units = manager.get_overlapping_units(self)
@@ -140,8 +140,8 @@ func _process(delta: float) -> void:
 	
 	var previous_position = global_position
 	
-	global_position = global_position.lerp(desiredPosition, delta * 0.4)
-	
+	#global_position = global_position.lerp(desiredPosition, delta * 1.2)
+	#global_position = global_position.lerp(target_center, delta * 0.5)
 	var position_offset = global_position - previous_position
 	
 	for boid in boidArray:

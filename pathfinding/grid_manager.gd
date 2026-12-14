@@ -92,10 +92,13 @@ func boid_next_prefered_position(unit: Node3D) -> Vector3:
 		current_struct = register(unit)
 		push_warning("Unit was not registered but it's registered now")
 	
+	
 	current_struct.path_index += 1
 	if current_struct.path_index < current_struct.path.size():
-		return Vector3(grid.tile_to_world_position(current_struct.path[current_struct.path_index]).x,0.5, grid.tile_to_world_position(current_struct.path[current_struct.path_index]).y)
+		return Vector3(grid.tile_to_world_position(current_struct.path[current_struct.path_index]).x,0.5, grid.tile_to_world_position(current_struct.path[current_struct.path_index]).z)
 	else:
+		#print_debug(waypoint.position)
+		#print_debug(Vector3(grid.tile_to_world_position(current_struct.path.back()).x, 0.5, grid.tile_to_world_position(current_struct.path.back()).z))
 		return Vector3(grid.tile_to_world_position(current_struct.path.back()).x, 0.5, grid.tile_to_world_position(current_struct.path.back()).z)
 
 

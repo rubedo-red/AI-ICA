@@ -142,6 +142,7 @@ func _dfs_search_next(
 	
 	if current_tile == end_tile:
 		path.push_front(current_tile)
+		print_debug("Found Waypoint at: ", map.tile_to_world_position(current_tile))
 		return true
 	
 	searched_tiles[current_tile.y * map.width + current_tile.x] = true

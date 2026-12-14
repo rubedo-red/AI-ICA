@@ -24,7 +24,7 @@ glow_enabled = true
 [sub_resource type="BoxMesh" id="BoxMesh_un08l"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hq1ik"]
-albedo_color = Color(0.92156863, 0.8666667, 0, 1)
+albedo_color = Color(18.892157, 14.032558, 0, 1)
 
 [node name="MainScene" type="Node3D" unique_id=452344012]
 
@@ -59,13 +59,13 @@ map = NodePath("../Map")
 speed_modifier = 10.0
 
 [node name="LoadBearer" type="StaticBody3D" parent="." unique_id=2071049072]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.7347832, 20.682379)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.58609, 0.7347832, -40.02704)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LoadBearer" unique_id=39995652]
 shape = SubResource("BoxShape3D_un08l")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="LoadBearer/CollisionShape3D" unique_id=825021709]
-transform = Transform3D(1, 0, 0, 0, 97.73961, 0, 0, 0, 1, 0, 0, -107.47242)
+transform = Transform3D(1, 0, 0, 0, 97.73961, 0, 0, 0, 1, 49.16823, 0, 0.22737885)
 mesh = SubResource("BoxMesh_un08l")
 surface_material_override/0 = SubResource("StandardMaterial3D_hq1ik")
 

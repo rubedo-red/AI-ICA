@@ -422,7 +422,7 @@ func tile_to_world_position(tile: Vector2i, debug: bool = false) -> Vector3:
 	if debug:
 		print_debug("Tile ", tile, " was translated to ", result, "!")
 	
-	return Vector3(result.x,0.5,result.y)
+	return Vector3(result.x,0.5,result.z)
 
 
 ## Translates an array of tile positions into an array of real positions.

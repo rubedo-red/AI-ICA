@@ -32,7 +32,7 @@ func _random_move(delta:float):
 func _direction_move(delta:float):
 	if distance <cohesionSize:
 		global_rotation.y += randf_range(-0.05,0.05)
-	global_translate(forward_dir*randf_range(1.0,1.5)*delta)
+	global_translate(forward_dir*randf_range(4.0,7.5)*delta)
 
 # keeps all boids within range of one another by using their average position and pulling them back when they leave the cohesion bubble
 func _cohesion_test(dist : float, parent_pos: Vector3, delta:float , strength: float) ->bool:
@@ -77,7 +77,7 @@ func _seperation_test(delta:float, strength: float)->bool:
 func _ready() -> void:
 	unit = get_parent()
 	
-	
+	print(name, " - Spawn Pos: ",global_position)
 	
 	
 	
@@ -193,6 +193,7 @@ func _height_test(delta: float, strength: float)->bool:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+
 	forward_dir = global_transform.basis.z.normalized()
 	copyBoids =get_parent_node_3d().get_children()
 	var parent_position = get_parent_node_3d().global_position
